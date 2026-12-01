@@ -6,7 +6,7 @@ $ErrorActionPreference = 'Stop'
 $protocolKey = 'HKCU:\Software\Classes\potplayer'
 if ($Uri) {
     if (-not $Uri.StartsWith('potplayer://', [StringComparison]::OrdinalIgnoreCase)) { throw '播放器协议无效' }
-    $mediaPath = [Uri]::UnescapeDataString($Uri.Substring(12))
+    $mediaPath = [Uri]::UnescapeDataString($Uri.Substring(12).TrimEnd('/'))
     if ($mediaPath -match '[\r\n\x00"]' -or $mediaPath -notmatch '^(?:[A-Za-z]:[\\/]|\\\\)') { throw '媒体路径必须是本机绝对路径或共享路径' }
     $configuredPlayer = (Get-ItemProperty -LiteralPath $protocolKey -Name PlayerPath).PlayerPath
     Start-Process -FilePath $configuredPlayer -ArgumentList ('"' + $mediaPath + '"') -WindowStyle Hidden

@@ -62,6 +62,12 @@ class Provider(PlaybackProvider):
         self.context = context
         self.settings = settings
 
+    def auth_headers(self) -> dict[str, str]:
+        token = self.settings.api_key.get_secret_value()
+        return {
+            "Authorization": f'MediaBrowser Token="{token}", Client="Amane", Device="Amane", DeviceId="amane-playback", Version="1.0"'
+        }
+
     async def movies(self, query: PlaybackQuery) -> list[Movie]:
         if not query.number.strip():
             raise SourceError(FailureReason.NO_USABLE_METADATA, detail="影片番号为空")
@@ -90,7 +96,7 @@ class Provider(PlaybackProvider):
             try:
                 raw = await self.context.http_client.get_json(
                     f"{base}/Items?{params}",
-                    headers={"X-Emby-Token": self.settings.api_key.get_secret_value()},
+                    headers=self.auth_headers(),
                 )
                 page = Movies.model_validate(raw)
             except SourceError as exc:
@@ -127,7 +133,7 @@ class Provider(PlaybackProvider):
                 base = str(self.settings.jellyfin_url).rstrip("/")
                 return UpstreamPlaybackTarget(
                     url=f"{base}/Videos/{movie.id.hex}/stream?Static=true",
-                    headers={"X-Emby-Token": self.settings.api_key.get_secret_value()},
+                    headers=self.auth_headers(),
                     content_type="video/mp4",
                 )
         raise SourceError(FailureReason.NO_USABLE_METADATA, detail="未知或已失效的播放流")

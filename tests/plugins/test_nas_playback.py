@@ -75,7 +75,7 @@ async def test_nas_playback(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
         target = await provider.resolve(query.model_copy(update={"selected_key": offer.key}))
         assert isinstance(target, UpstreamPlaybackTarget)
         assert target.url == f"http://jellyfin.test/Videos/{'a' * 32}/stream?Static=true"
-        assert target.headers == {"X-Emby-Token": "secret"}
+        assert target.headers["Authorization"].startswith('MediaBrowser Token="secret"')
         assert "secret" not in get_json.call_args.args[0]
     finally:
         await web.close()
