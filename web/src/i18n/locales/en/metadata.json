@@ -173,7 +173,9 @@
     "playbackCopyTimestamp": "Copy timestamp",
     "playbackCopyLink": "Copy link to current time",
     "playbackCopied": "Copied to clipboard",
-    "playbackCopyFailed": "Copy failed"
+    "playbackCopyFailed": "Copy failed",
+    "localPlayback": "Play locally",
+    "localOptions": "Local playback settings"
   },
   "browse": {
     "title": "Browse",
