@@ -46,9 +46,10 @@ async def test_nas_playback(tmp_path: Path) -> None:
             )
             (offer,) = await provider.probe(query)
             assert offer.unavailable == reason
-            target = await provider.resolve(query)
-            assert isinstance(target, FilePlaybackTarget)
-            assert target.path == path
+            if reason is None:
+                target = await provider.resolve(query)
+                assert isinstance(target, FilePlaybackTarget)
+                assert target.path == path
         query = PlaybackQuery(metadata_id=1, number="TEST-001", selected_key="unknown")
         with pytest.raises(SourceError, match="未知"):
             await provider.resolve(query)

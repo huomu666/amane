@@ -6,6 +6,7 @@ import asyncio
 import contextlib
 from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable, Mapping
 from typing import Literal
+from urllib.parse import urlsplit
 
 import httpx2 as httpx
 import structlog
@@ -311,15 +312,17 @@ class StreamClient:
     """Long-lived streaming HTTP client. Not the scrape WebClient."""
 
     def __init__(self, *, proxy: str | None = None) -> None:
+        timeout = httpx.Timeout(connect=10.0, read=PLAYBACK_READ_TIMEOUT_SECONDS, write=30.0, pool=10.0)
         self._client = httpx.AsyncClient(
-            timeout=httpx.Timeout(
-                connect=10.0,
-                read=PLAYBACK_READ_TIMEOUT_SECONDS,
-                write=30.0,
-                pool=10.0,
-            ),
+            timeout=timeout,
             follow_redirects=False,
             proxy=proxy,
+            headers={"Accept-Encoding": "identity"},
+        )
+        self._loopback_client = httpx.AsyncClient(
+            timeout=timeout,
+            follow_redirects=False,
+            trust_env=False,
             headers={"Accept-Encoding": "identity"},
         )
         self._gate = UpstreamGate()
@@ -345,6 +348,7 @@ class StreamClient:
         with contextlib.suppress(TimeoutError):
             await asyncio.wait_for(self._idle.wait(), timeout=DRAIN_TIMEOUT_SECONDS)
         await self._client.aclose()
+        await self._loopback_client.aclose()
 
     async def _open_upstream(
         self,
@@ -377,8 +381,9 @@ class StreamClient:
             self._gate.release(source_id)
 
         try:
-            upstream_req = self._client.build_request(method, url, headers=dict(headers))
-            response = await self._client.send(upstream_req, stream=True)
+            client = self._loopback_client if urlsplit(url).hostname == "127.0.0.1" else self._client
+            upstream_req = client.build_request(method, url, headers=dict(headers))
+            response = await client.send(upstream_req, stream=True)
         except httpx.RequestError as exc:
             await release()
             logger.warning("playback upstream request failed", source=source_id, error=str(exc))

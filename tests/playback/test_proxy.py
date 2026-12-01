@@ -752,3 +752,24 @@ async def test_proxy_cache_control_override() -> None:
             assert fallback.headers["content-type"] == "application/octet-stream"
     finally:
         server.shutdown()
+
+
+@pytest.mark.asyncio
+async def test_loopback_playback_bypasses_configured_proxy() -> None:
+    stream = StreamClient(proxy="http://127.0.0.1:9")
+    try:
+        seen: list[str] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            seen.append(request.url.host)
+            return httpx.Response(200, content=b"playlist")
+
+        await stream._loopback_client.aclose()
+        stream._loopback_client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        result = await stream.fetch_bytes(
+            source_id="nas.local", target=UpstreamPlaybackTarget(url="http://127.0.0.1:3456/playlist")
+        )
+        assert result == b"playlist"
+        assert seen == ["127.0.0.1"]
+    finally:
+        await stream.aclose()

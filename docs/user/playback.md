@@ -17,7 +17,7 @@
 
 本地已入库文件同样经由播放源插件播放: 插件可以声明打开某个已入库的文件, 由 Amane 读取并输出给播放器.
 
-配套「本地文件」插件源码位于仓库 `resources/plugins/nas-playback/plugin.py`, 将该文件打包为 ZIP 后在插件页安装并启用. 插件播放已入库文件, 不提供转码.
+配套「本机文件」插件源码位于仓库 `resources/plugins/nas-playback/plugin.py`, 将该文件打包为 ZIP 后在插件页安装并启用. 已入库文件优先直通播放; 编码或容器不兼容时通过 FFmpeg 转为 HLS, 需在运行 Amane 的环境安装 FFmpeg.
 
 ### 选择播放源与码流
 

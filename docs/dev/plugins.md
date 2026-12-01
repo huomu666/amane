@@ -13,7 +13,7 @@
 
 插件是可信的进程内纯 Python: `importlib` 从数据目录加载 `plugin.py`, 与主机共用解释器, 没有进程隔离. 插件不能声明自己的 pip 依赖或原生扩展, 只使用主机已提供的 API (经 `amane.plugin` 与 `context.http_client`). **标准库可以放心 import**: 桌面打包版按平台收集整个标准库 (只排除依赖包外产物的 GUI 与安装器, 见 [desktop.md](desktop.md)), Docker 与源码运行用的是完整标准库. 第三方包与原生扩展不可用: 安装时导入失败以可读的 422 报出, 已放好的目录在发现期进入 `failures`.
 
-配套播放源源码位于 `resources/plugins/nas-playback/plugin.py::Plugin`, 使用独立 ID `randomplay.local`, 按普通第三方插件安装. 本机播放器路径映射由前端维护, 不属于播放源契约.
+配套播放源源码位于 `resources/plugins/nas-playback/plugin.py::Plugin`, 基于 Issue #231 社区版并沿用 `nas.local` 身份; 插件在本机转码并通过回环地址提供 HLS, 播放代理对回环请求直连. 本机播放器路径映射由客户端维护.
 
 ## 发现与身份
 
@@ -68,7 +68,7 @@ descriptor 声明来源能力、支持的内容类型、语言、访问 URL、`t
 
 **主机不给探测设时限**: 探测发生在用户切到该来源时, 慢就是他在等, 因此插件不必为迁就预算而砍掉候选或返回半截结果. 只有两点要求: 探测要么给出完整结果, 要么整条来源报不可用并说明原因; 一次请求挂住时插件要自己收尾 (抛 `SourceError`) 而不是永久挂住. 抛错时该来源在列表里只剩一行不可用, 以 `detail="探测超时"` / `"上游失败"` / `"探测失败"` 呈现. 需要按候选逐个访问上游的清单只能在 `resolve` 做.
 
-**不允许在 Amane 主机内对码流做实时转码**: 浏览器无法直接播放时由上游提供 HLS 清单, 主机只改写 URI 并代理分片.
+播放源可以在本机生成 HLS, 主机改写清单 URI 并代理分片.
 
 **断连不在 `Request` 上探测**: 中间件栈让 `Request.is_disconnected()` 恒为 `False` (原因见 [api.md](api.md)), 长响应用 `playback/disconnect.py` 的 `DisconnectSignal`.
 
