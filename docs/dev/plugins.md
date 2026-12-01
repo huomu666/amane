@@ -13,7 +13,7 @@
 
 插件是可信的进程内纯 Python: `importlib` 从数据目录加载 `plugin.py`, 与主机共用解释器, 没有进程隔离. 插件不能声明自己的 pip 依赖或原生扩展, 只使用主机已提供的 API (经 `amane.plugin` 与 `context.http_client`). **标准库可以放心 import**: 桌面打包版按平台收集整个标准库 (只排除依赖包外产物的 GUI 与安装器, 见 [desktop.md](desktop.md)), Docker 与源码运行用的是完整标准库. 第三方包与原生扩展不可用: 安装时导入失败以可读的 422 报出, 已放好的目录在发现期进入 `failures`.
 
-配套播放源源码位于 `resources/plugins/nas-playback/plugin.py::Plugin`, 使用独立 ID `randomplay.local`, 按普通第三方插件安装. Jellyfin 只经服务端鉴权直通, 本机播放器路径映射由前端维护, 不属于播放源契约.
+配套播放源源码位于 `resources/plugins/nas-playback/plugin.py::Plugin`, 使用独立 ID `randomplay.local`, 按普通第三方插件安装. 本机播放器路径映射由前端维护, 不属于播放源契约.
 
 ## 发现与身份
 

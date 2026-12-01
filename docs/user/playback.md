@@ -17,7 +17,7 @@
 
 本地已入库文件同样经由播放源插件播放: 插件可以声明打开某个已入库的文件, 由 Amane 读取并输出给播放器.
 
-配套「本地文件与 Jellyfin」插件源码位于仓库 `resources/plugins/nas-playback/plugin.py`, 将该文件打包为 ZIP 后在插件页安装并启用. 留空配置时播放已入库文件; 使用 Jellyfin 时填写服务地址与 API 密钥. 插件按番号边界匹配影片名称或文件名, 视频直通播放, 不提供转码.
+配套「本地文件」插件源码位于仓库 `resources/plugins/nas-playback/plugin.py`, 将该文件打包为 ZIP 后在插件页安装并启用. 插件播放已入库文件, 不提供转码.
 
 ### 选择播放源与码流
 
