@@ -406,5 +406,22 @@
     "unlocked": "未锁定",
     "toggleLocked": "解锁字段",
     "toggleUnlocked": "锁定字段"
+  },
+  "random": {
+    "title": "随机播放",
+    "empty": "当前筛选条件下没有影片",
+    "player": "播放方式",
+    "browser": "网页播放器",
+    "playlist": "本机播放器 (播放列表)",
+    "nativeHint": "本机播放器需要可访问的文件路径。NAS 文件请配置路径映射。PotPlayer 需要注册 potplayer 协议；也可以下载播放列表后使用本机播放器打开。",
+    "serverPrefix": "服务端目录前缀",
+    "clientPrefix": "本机目录或共享路径前缀",
+    "next": "随机选择一部",
+    "failed": "随机选择失败",
+    "file": "媒体文件",
+    "mappingRequired": "没有可供本机访问的路径，请配置目录映射。",
+    "open": "使用 PotPlayer 打开",
+    "download": "下载播放列表",
+    "noSources": "请在插件页面安装并启用播放源插件。"
   }
 }

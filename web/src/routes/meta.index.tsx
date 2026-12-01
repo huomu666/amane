@@ -50,6 +50,7 @@ import {
   type HasFilesFilter,
 } from "@/components/media/facet-filter-controls";
 import { MetaTable } from "@/components/media/meta-table";
+import { RandomPlayback } from "@/components/media/random-playback";
 import { PosterGrid } from "@/components/media/poster-grid";
 import { activeFacetFilters, addFacetId, type FacetFilters, removeFacetId } from "@/lib/facets";
 import { useNarrowViewport } from "@/hooks/use-narrow-viewport";
@@ -546,6 +547,10 @@ function MetaIndexPage() {
       }
       extras={
         <>
+          <RandomPlayback
+            filters={{ ...filterParams, search: search.q || undefined }}
+            disabled={semanticMode}
+          />
           {/* 窄屏的筛选在底部面板里常驻展开, 该开关只在宽屏有意义. */}
           {narrowViewport ? null : (
             <HintedActionIcon

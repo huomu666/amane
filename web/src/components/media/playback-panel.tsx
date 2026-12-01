@@ -295,11 +295,13 @@ function PlayerMessage({
 
 export function PlaybackPanel({
   metadataId,
+  autoPlay = false,
   seekRequest,
   onSeekHandled,
   onCanSeekChange,
 }: {
   metadataId: number;
+  autoPlay?: boolean;
   /** 评论时间戳的跳转请求; 为空表示没有待处理的跳转. */
   seekRequest: SeekRequest | null;
   /** 播放器已经按请求定位之后回调, 由调用方清除请求. */
@@ -497,6 +499,7 @@ export function PlaybackPanel({
                 // 地址不变时 hls.js 不会重新装载, 重试必须更换 key 才会重新挂载.
                 key={`${selected.href}#${reloadNonce}`}
                 href={selected.href}
+                autoPlay={autoPlay}
                 kind={kind}
                 seekable={selected.seekable}
                 tracks={selected.subtitles ?? []}

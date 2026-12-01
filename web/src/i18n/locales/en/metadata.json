@@ -433,5 +433,22 @@
     "unlocked": "Unlocked",
     "toggleLocked": "Unlock field",
     "toggleUnlocked": "Lock field"
+  },
+  "random": {
+    "title": "Random play",
+    "empty": "No movies match these filters",
+    "player": "Player",
+    "browser": "Web player",
+    "playlist": "Local player (playlist)",
+    "nativeHint": "Local players need an accessible file path. Map NAS paths to a local or network path. PotPlayer requires a registered potplayer protocol; alternatively, download the playlist and open it with your local player.",
+    "serverPrefix": "Server directory prefix",
+    "clientPrefix": "Local or network directory prefix",
+    "next": "Pick another movie",
+    "failed": "Random selection failed",
+    "file": "Media file",
+    "mappingRequired": "No accessible local path. Configure a directory mapping.",
+    "open": "Open in PotPlayer",
+    "download": "Download playlist",
+    "noSources": "Install and enable a playback source plugin on the Plugins page."
   }
 }

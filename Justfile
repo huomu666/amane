@@ -205,3 +205,7 @@ strip-commas *args:
 # Replay a scrape task from a task record (dir or zip)
 repro path *args:
     uv run python -m amane.observability {{ path }} {{ args }}
+
+# 本机播放路径映射的边界校验
+test-web-playback:
+    node --experimental-strip-types --test web/tests/external-player.test.mjs
