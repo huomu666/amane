@@ -422,6 +422,7 @@
     "mappingRequired": "没有可供本机访问的路径，请配置目录映射。",
     "open": "使用 PotPlayer 打开",
     "download": "下载播放列表",
-    "noSources": "请在插件页面安装并启用播放源插件。"
+    "noSources": "请在插件页面安装并启用播放源插件。",
+    "nextVideo": "随机播放下一部"
   }
 }

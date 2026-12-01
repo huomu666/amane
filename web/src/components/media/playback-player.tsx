@@ -6,6 +6,7 @@ import {
   IconClock,
   IconLink,
   IconPlayerPauseFilled,
+  IconPlayerSkipForwardFilled,
   IconPlayerPlayFilled,
   IconSun,
   IconVolume,
@@ -1181,6 +1182,7 @@ export type PlaybackPlayerProps = {
   seek?: PlaybackSeek;
   /** 挂载后立即开始播放, 用于由点击挂载播放器的场合. */
   autoPlay?: boolean;
+  onNext?: () => void;
   onFailed: (failure: HlsFailure | null) => void;
 };
 
@@ -1207,6 +1209,7 @@ export function PlaybackPlayer({
   tracks = [],
   seek,
   autoPlay = false,
+  onNext,
   onFailed,
 }: PlaybackPlayerProps) {
   const { t } = useTranslation("metadata");
@@ -1818,6 +1821,17 @@ export function PlaybackPlayer({
         ) : null}
         <MediaControlBar>
           <MediaPlayButton />
+          {onNext != null && (
+            <button
+              type="button"
+              className={classes.nextButton}
+              onClick={onNext}
+              aria-label={t("random.nextVideo")}
+              title={t("random.nextVideo")}
+            >
+              <IconPlayerSkipForwardFilled size={20} />
+            </button>
+          )}
           <MediaTimeDisplay showDuration />
           <div className={classes.barSpacer} aria-hidden="true" />
           {/* 音量收在按钮上方的浮层里, 指针进入或其中获得焦点时展开. */}

@@ -296,12 +296,14 @@ function PlayerMessage({
 export function PlaybackPanel({
   metadataId,
   autoPlay = false,
+  onNext,
   seekRequest,
   onSeekHandled,
   onCanSeekChange,
 }: {
   metadataId: number;
   autoPlay?: boolean;
+  onNext?: () => void;
   /** 评论时间戳的跳转请求; 为空表示没有待处理的跳转. */
   seekRequest: SeekRequest | null;
   /** 播放器已经按请求定位之后回调, 由调用方清除请求. */
@@ -500,6 +502,7 @@ export function PlaybackPanel({
                 key={`${selected.href}#${reloadNonce}`}
                 href={selected.href}
                 autoPlay={autoPlay}
+                onNext={onNext}
                 kind={kind}
                 seekable={selected.seekable}
                 tracks={selected.subtitles ?? []}

@@ -133,6 +133,7 @@ export function RandomPlayback({
                 key={movie.metadata.id}
                 metadataId={movie.metadata.id}
                 autoPlay
+                onNext={() => pick.mutate()}
                 seekRequest={null}
                 onSeekHandled={() => {}}
                 onCanSeekChange={() => {}}

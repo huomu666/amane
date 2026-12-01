@@ -449,6 +449,7 @@
     "mappingRequired": "No accessible local path. Configure a directory mapping.",
     "open": "Open in PotPlayer",
     "download": "Download playlist",
-    "noSources": "Install and enable a playback source plugin on the Plugins page."
+    "noSources": "Install and enable a playback source plugin on the Plugins page.",
+    "nextVideo": "Next random movie"
   }
 }
