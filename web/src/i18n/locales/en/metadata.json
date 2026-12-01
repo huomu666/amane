@@ -450,6 +450,8 @@
     "open": "Open in PotPlayer",
     "download": "Download playlist",
     "noSources": "Install and enable a playback source plugin on the Plugins page.",
-    "nextVideo": "Next random movie"
+    "nextVideo": "Next random movie",
+    "autoHint": "PotPlayer searches connected drives and network shares. Configure a path mapping if the file cannot be found.",
+    "manualMapping": "Configure path mapping"
   }
 }

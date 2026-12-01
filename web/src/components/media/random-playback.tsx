@@ -96,17 +96,22 @@ export function RandomPlayback({
           />
           {mode !== "browser" && (
             <>
-              <Text size="sm">{t("random.nativeHint")}</Text>
-              <TextInput
-                label={t("random.serverPrefix")}
-                value={serverPrefix}
-                onChange={(e) => setServerPrefix(e.currentTarget.value)}
-              />
-              <TextInput
-                label={t("random.clientPrefix")}
-                value={clientPrefix}
-                onChange={(e) => setClientPrefix(e.currentTarget.value)}
-              />
+              <Text size="sm">
+                {t(mode === "potplayer" ? "random.autoHint" : "random.nativeHint")}
+              </Text>
+              <details>
+                <summary>{t("random.manualMapping")}</summary>
+                <TextInput
+                  label={t("random.serverPrefix")}
+                  value={serverPrefix}
+                  onChange={(e) => setServerPrefix(e.currentTarget.value)}
+                />
+                <TextInput
+                  label={t("random.clientPrefix")}
+                  value={clientPrefix}
+                  onChange={(e) => setClientPrefix(e.currentTarget.value)}
+                />
+              </details>
             </>
           )}
           <Group justify="space-between">
@@ -146,21 +151,27 @@ export function RandomPlayback({
                   onChange={setFilePath}
                   data={movie.files.map((file) => ({ value: file.path, label: file.path }))}
                 />
-                {path == null ? (
+                {path == null && mode !== "potplayer" ? (
                   <Alert color="yellow">{t("random.mappingRequired")}</Alert>
                 ) : (
                   <>
                     <Text size="sm" style={{ overflowWrap: "anywhere" }}>
-                      {path}
+                      {path ?? filePath}
                     </Text>
                     {mode === "potplayer" && (
-                      <Button component="a" href={`potplayer://${encodeURIComponent(path)}`}>
+                      <Button
+                        component="a"
+                        href={`potplayer://${encodeURIComponent(path ?? filePath ?? "")}`}
+                      >
                         {t("random.open")}
                       </Button>
                     )}
                     <Button
                       variant="default"
-                      onClick={() => downloadPlaylist(path, movie.metadata.number)}
+                      disabled={path == null}
+                      onClick={() => {
+                        if (path != null) downloadPlaylist(path, movie.metadata.number);
+                      }}
                     >
                       {t("random.download")}
                     </Button>

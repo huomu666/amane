@@ -423,6 +423,8 @@
     "open": "使用 PotPlayer 打开",
     "download": "下载播放列表",
     "noSources": "请在插件页面安装并启用播放源插件。",
-    "nextVideo": "随机播放下一部"
+    "nextVideo": "随机播放下一部",
+    "autoHint": "PotPlayer 将自动查找已连接的磁盘和共享目录。找不到文件时可以设置路径映射。",
+    "manualMapping": "手动设置路径映射"
   }
 }
