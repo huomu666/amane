@@ -5,6 +5,7 @@ from sqlmodel import SQLModel
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from . import repos
+from .repos.subtitles import SubtitlesRepoMixin
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncEngine
@@ -19,6 +20,7 @@ class MediaChangeHook(Protocol):
 
 
 class Repository(
+    SubtitlesRepoMixin,
     repos.AgentRepoMixin,
     repos.FacetsRepoMixin,
     repos.FeedsRepoMixin,

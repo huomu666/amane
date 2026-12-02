@@ -33,6 +33,7 @@ class MediaFileStatus(StrEnum):
 
 class TaskType(StrEnum):
     SCRAPE = "scrape"
+    SUBTITLE = "subtitle"
     ORGANIZE = "organize"
     REFRESH = "refresh"
     CLEANUP = "cleanup"
@@ -503,6 +504,32 @@ class FeedItem(SQLModel, table=True):
     published_at: datetime | None = None
     """源给出的发布时间 (RSS pubDate / Atom published, 否则 updated). 列表按此新→旧; 空则回退 created_at."""
     created_at: datetime = Field(default_factory=_utcnow)
+
+
+class Subtitle(SQLModel, table=True):
+    __tablename__ = "subtitles"  # type: ignore[assignment]
+    __table_args__ = (UniqueConstraint("metadata_id", "source", "key"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    metadata_id: int = Field(foreign_key="metadata.id", ondelete="CASCADE", index=True)
+    source: str
+    key: str
+    name: str
+    language: str | None = None
+    format: str
+    duration_seconds: float | None = None
+    cd: int | None = None
+    original_locator: str
+    normalized_locator: str
+    deleted: bool = False
+    generation: int = 0
+
+
+class SubtitleMedia(SQLModel, table=True):
+    __tablename__ = "subtitle_media"  # type: ignore[assignment]
+
+    subtitle_id: int = Field(foreign_key="subtitles.id", ondelete="CASCADE", primary_key=True)
+    media_file_id: int = Field(foreign_key="media_files.id", ondelete="CASCADE", primary_key=True)
 
 
 class Resource(SQLModel, table=True):

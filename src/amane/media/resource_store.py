@@ -138,6 +138,7 @@ class ResourceStore:
         self._base_dir = base_dir
         self._guards: dict[str, _LockEntry] = {}
         self._guards_lock = asyncio.Lock()
+        self.reference_guard = asyncio.Lock()
         base_dir.mkdir(parents=True, exist_ok=True)
 
     def _session(self) -> AsyncSession:
