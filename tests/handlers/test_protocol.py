@@ -26,6 +26,7 @@ from amane.handlers.models import (
     ScrapeResult,
     SemanticBenchmarkResult,
     SemanticIndexResult,
+    SubtitleResult,
     UpscaleResult,
 )
 from amane.handlers.protocol import TaskResult
@@ -38,6 +39,7 @@ from amane.observability.models import (
 )
 
 RESULT_CASES = [
+    pytest.param(SubtitleResult(status="saved", subtitle_id=1), id="subtitle"),
     pytest.param(
         ScrapeResult(
             metadata_id=7,

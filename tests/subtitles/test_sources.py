@@ -44,7 +44,7 @@ async def test_subtitlecat_uses_matching_details_and_download_links() -> None:
     client.get_html.side_effect = [
         '<table><tbody><tr><td><a href="subs/1/SSNI-497.html">SSNI-497</a></td></tr>'
         '<tr><td><a href="subs/2/SSNI-4970.html">SSNI-4970</a></td></tr></tbody></table>',
-        '<a id="download_zh-CN" href="/subs/1/SSNI-497-zh-CN.srt">Download</a>'
+        '<h2>All language subtitles for SSNI-497</h2><a id="download_zh-CN" href="/subs/1/SSNI-497-zh-CN.srt">Download</a>'
         '<a id="download_en" href="https://other.example/1.srt">Download</a>'
         '<button id="translate_zh-TW">Translate</button>',
     ]

@@ -22,7 +22,7 @@ from ..observability import current
 from ..observability.models import SiteOutcomeKind
 from ..plugins.models import SourceDescriptor, SourceTrait
 from ._common import ensure_oshash, finalize_media_file
-from .models import ActorScrapePayload, CacheKind, OrganizePayload, ScrapePayload, ScrapeResult
+from .models import ActorScrapePayload, CacheKind, OrganizePayload, ScrapePayload, ScrapeResult, SubtitlePayload
 from .protocol import FollowupTask, TaskHandler, TaskResult
 
 if TYPE_CHECKING:
@@ -239,7 +239,24 @@ class ScrapeHandler(TaskHandler[ScrapePayload, ScrapeResult]):
                 failed_sites=result.failed_sites,
                 outcomes=current().site_outcomes(),
             ),
-            followups=[*actor_followups, *organize_followups],
+            followups=[
+                *actor_followups,
+                *organize_followups,
+                *(
+                    [
+                        FollowupTask(
+                            key=f"subtitle:{meta.id}",
+                            task_type=TaskType.SUBTITLE,
+                            payload=SubtitlePayload(metadata_id=meta.id, auto_metadata_id=meta.id).model_dump(
+                                mode="json"
+                            ),
+                            priority=-1,
+                        )
+                    ]
+                    if self._config.subtitles.auto_download
+                    else []
+                ),
+            ],
         )
 
     async def _load_rules(self, names: RuleQuery) -> RulesByKind | None:

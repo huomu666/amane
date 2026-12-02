@@ -11,4 +11,5 @@ from .rescrape import *
 from .scan_invalid import *
 from .scrape import *
 from .semantic import *
+from .subtitle import *
 from .upscale import *

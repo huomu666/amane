@@ -2,6 +2,8 @@
 
 from typing import TYPE_CHECKING, assert_never
 
+from fastapi import HTTPException
+
 from ...db.models import TaskType
 from ...handlers import (
     ActorPushPayload,
@@ -16,6 +18,7 @@ from ...handlers import (
     ScrapePayload,
     SemanticBenchmarkPayload,
     SemanticIndexPayload,
+    SubtitlePayload,
     UpscalePayload,
 )
 from ..models import (
@@ -34,6 +37,7 @@ from ..models import (
     TaskSubmission,
     UpscaleSubmission,
 )
+from ..models.tasks import SubtitleSubmission
 
 if TYPE_CHECKING:
     from ...db.repository import Repository
@@ -52,6 +56,7 @@ ResolvedPayload = (
     | RescrapePayload
     | SemanticIndexPayload
     | SemanticBenchmarkPayload
+    | SubtitlePayload
 )
 
 
@@ -91,6 +96,13 @@ async def resolve_submission(req: TaskSubmission, repo: Repository) -> tuple[Tas
             )
         case SemanticIndexSubmission():
             return TaskType.SEMANTIC_INDEX, SemanticIndexPayload(limit=req.limit, force=req.force, kinds=req.kinds)
+        case SubtitleSubmission():
+            if await repo.get_metadata(req.metadata_id) is None:
+                raise HTTPException(404, "影片不存在")
+            generation = await repo.allow_subtitle_selection(req.metadata_id, req.source, req.key)
+            return TaskType.SUBTITLE, SubtitlePayload(
+                metadata_id=req.metadata_id, source=req.source, key=req.key, generation=generation
+            )
         case SemanticBenchmarkSubmission():
             return TaskType.SEMANTIC_BENCHMARK, SemanticBenchmarkPayload()
         case _:

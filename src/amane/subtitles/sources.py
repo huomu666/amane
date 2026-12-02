@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 from urllib.parse import urlencode, urljoin, urlsplit
 
 from parsel import Selector
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from ..crawlers.parsing import is_same_number
 from ..net.errors import FailureReason, SourceError
@@ -50,9 +50,12 @@ class XunleiSource:
 
     async def search(self, number: str) -> list[SubtitleCandidate]:
         query = urlencode({"gcid": "", "cid": "", "name": number})
-        response = XunleiResponse.model_validate(
-            await self._client.get_json(f"https://api-shoulei-ssl.xunlei.com/oracle/subtitle?{query}")
-        )
+        try:
+            response = XunleiResponse.model_validate(
+                await self._client.get_json(f"https://api-shoulei-ssl.xunlei.com/oracle/subtitle?{query}")
+            )
+        except ValidationError as error:
+            raise SourceError(FailureReason.PARSE_ERROR, detail="字幕来源响应格式无效") from error
         if response.code != 0:
             raise SourceError(FailureReason.API_ERROR, detail="字幕来源返回错误")
         results: list[SubtitleCandidate] = []
@@ -99,7 +102,11 @@ class SubtitleCatSource:
                 continue
             detail_url = urljoin(self._base_url, href)
             detail = await self._client.get_html(detail_url)
-            for link in Selector(text=detail).css('a[id^="download_"][href]'):
+            page = Selector(text=detail)
+            canonical = page.css("h2").xpath("string(.)").get(default="")
+            if not _matches(number, canonical):
+                continue
+            for link in page.css('a[id^="download_"][href]'):
                 language = link.attrib["id"].removeprefix("download_")
                 download = urljoin(self._base_url, link.attrib["href"])
                 parsed = urlsplit(download)

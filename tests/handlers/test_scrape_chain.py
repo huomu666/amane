@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from amane.config import ActorScrapingConfig, HotSettings, ScrapingConfig
+from amane.config import ActorScrapingConfig, HotSettings, ScrapingConfig, SubtitleConfig
 from amane.crawlers.base import Crawler
 from amane.crawlers.factory import CrawlerFactory
 from amane.crawlers.models import MediaMetadata
@@ -40,7 +40,7 @@ class FakeCrawler(Crawler):
         return self._metadata
 
 
-def _make_handler(repo, actors: list[str], *, auto_scrape: bool) -> ScrapeHandler:
+def _make_handler(repo, actors: list[str], *, auto_scrape: bool, auto_subtitles: bool = False) -> ScrapeHandler:
     metadata = MediaMetadata.model_validate(
         {"number": "MIDV-123", "title": "Test Title", "actors": actors, "studio": "Studio X"}
     )
@@ -48,6 +48,7 @@ def _make_handler(repo, actors: list[str], *, auto_scrape: bool) -> ScrapeHandle
     factory.get_crawlers.return_value = {"javdb": FakeCrawler(metadata)}
     cfg = HotSettings(
         scraping=ScrapingConfig(field_priority={}),
+        subtitles=SubtitleConfig(auto_download=auto_subtitles),
         actor_scraping=ActorScrapingConfig(auto_scrape=auto_scrape, download_images=False),
     )
     return ScrapeHandler(repo, factory, AsyncMock(), cfg)
@@ -223,3 +224,15 @@ async def test_second_scrape_reuses_active_actor_task(repo: Repository, tmp_path
     worker.retire()
     await worker.wait_stopped()
     await worker.shutdown_active()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("enabled", [False, True])
+async def test_scrape_subtitle_followup(repo: Repository, enabled: bool) -> None:
+    handler = _make_handler(repo, [], auto_scrape=False, auto_subtitles=enabled)
+    result = await handler.handle(ScrapePayload(number="MIDV-123", content_type=ContentType.CENSORED))
+    assert result.success
+    followups = [item for item in result.followups if item.task_type == TaskType.SUBTITLE]
+    assert len(followups) == int(enabled)
+    if enabled:
+        assert followups[0].payload["auto_metadata_id"] == followups[0].payload["metadata_id"]

@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, Self
 
 from fastapi import HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from starlette.status import HTTP_403_FORBIDDEN
 
 from ..db import Library, MediaFileStatus, Repository
@@ -433,3 +433,26 @@ class RescrapeResult(BaseModel):
     submitted: int
     metadata: int = 0
     actors: int = 0
+
+
+class SubtitlePayload(BaseModel):
+    metadata_id: int = Field(gt=0)
+    source: Literal["xunlei", "subtitlecat"] | None = None
+    key: str | None = Field(default=None, min_length=1, max_length=4096)
+    auto_metadata_id: int | None = None
+    generation: int | None = Field(default=None, ge=0)
+
+    @model_validator(mode="after")
+    def _selection(self) -> Self:
+        if (self.source is None) != (self.key is None):
+            raise ValueError("字幕来源与候选标识必须同时提供")
+        if self.auto_metadata_id is not None and (self.auto_metadata_id != self.metadata_id or self.source is not None):
+            raise ValueError("自动字幕任务身份不一致")
+        return self
+
+
+class SubtitleResult(BaseModel):
+    type: Literal[TaskType.SUBTITLE] = TaskType.SUBTITLE
+    status: Literal["saved", "already_saved", "not_found", "selection_required", "source_failed"]
+    subtitle_id: int | None = None
+    failed_sources: list[str] = Field(default_factory=list)

@@ -32,6 +32,7 @@ from ..handlers import (
     ScrapeHandler,
     SemanticBenchmarkHandler,
     SemanticIndexHandler,
+    SubtitleHandler,
     UpscaleHandler,
 )
 from ..library import InventoryStore
@@ -44,6 +45,7 @@ from ..plugins.manager import PluginManager
 from ..plugins.packaging import install_plugin_path, install_plugin_zip, uninstall_plugin_tree
 from ..scheduler.worker import MAIN_LOOP_STOP_TIMEOUT, AsyncWorker
 from ..semantic import SemanticService
+from ..subtitles.service import SubtitleService
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -342,6 +344,7 @@ class AppRuntime:
                 library_locks=self.library_locks,
                 inventory_store=self.inventory_store,
                 semantic=self.semantic,
+                http_client=self.http_client,
             ),
             concurrency=hot.worker.concurrency,
             poll_interval=hot.worker.poll_interval,
@@ -549,6 +552,7 @@ def build_handlers(
     semantic: SemanticService,
     library_locks: LibraryTaskLocks | None = None,
     inventory_store: InventoryStore | None = None,
+    http_client: HttpClient | None = None,
 ) -> dict[TaskType, TaskHandler[Any, Any]]:
     # 未启用/缺密钥时 translator 为 None, ScrapeHandler 跳过翻译.
     # 经 _rebuild() 热重载; 代理沿用 network.proxy.
@@ -599,6 +603,10 @@ def build_handlers(
         TaskType.CLEANUP: CleanupHandler(repo=repo, resource_store=resource_store),
         TaskType.UPSCALE: UpscaleHandler(resource_store, hot),
         TaskType.RESCRAPE: RescrapeHandler(repo),
+        TaskType.SUBTITLE: SubtitleHandler(
+            SubtitleService(repo, resource_store, http_client or HttpClient(web=web_client), web_client, hot.subtitles),
+            hot.subtitles,
+        ),
         TaskType.SEMANTIC_INDEX: SemanticIndexHandler(semantic),
         TaskType.SEMANTIC_BENCHMARK: SemanticBenchmarkHandler(semantic),
     }

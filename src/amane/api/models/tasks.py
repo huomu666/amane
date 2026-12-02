@@ -30,6 +30,7 @@ from ...handlers import (
     ScrapeResult,
     SemanticBenchmarkResult,
     SemanticIndexResult,
+    SubtitleResult,
     UpscalePayload,
     UpscaleResult,
 )
@@ -51,6 +52,7 @@ TaskResultPayload = Annotated[
     | ScanInvalidResult
     | DeleteResult
     | ScrapeResult
+    | SubtitleResult
     | CleanupResult
     | UpscaleResult
     | R18ImportResult
@@ -281,6 +283,13 @@ class ActorPushSubmission(ActorPushPayload):
     type: Literal["actor_push"]
 
 
+class SubtitleSubmission(BaseModel):
+    type: Literal["subtitle"]
+    metadata_id: int = Field(gt=0)
+    source: Literal["xunlei", "subtitlecat"]
+    key: str = Field(min_length=1, max_length=4096)
+
+
 TaskSubmission = Annotated[
     RefreshSubmission
     | OrganizeSubmission
@@ -294,7 +303,8 @@ TaskSubmission = Annotated[
     | ActorPushSubmission
     | RescrapeSubmission
     | SemanticIndexSubmission
-    | SemanticBenchmarkSubmission,
+    | SemanticBenchmarkSubmission
+    | SubtitleSubmission,
     Field(discriminator="type"),
 ]
 

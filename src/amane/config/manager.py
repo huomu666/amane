@@ -848,6 +848,12 @@ class SemanticConfig(BaseModel):
     auto_maintain: bool = Field(default=False, description="条目图片变化后立即增量索引; 打开时视觉模型常驻")
 
 
+class SubtitleConfig(BaseModel):
+    auto_download: bool = False
+    sources: list[Literal["xunlei", "subtitlecat"]] = ["xunlei", "subtitlecat"]
+    languages: list[str] = Field(default_factory=lambda: ["zh-CN", "zh-TW"])
+
+
 class HotSettings(BaseModel):
     """运行时可更新, 持久化到 TOML. extra=forbid, 未知字段须校验失败."""
 
@@ -898,6 +904,7 @@ class HotSettings(BaseModel):
     scraping: ScrapingConfig = ScrapingConfig()
     media_server: MediaServerConfig = MediaServerConfig()
     actor_scraping: ActorScrapingConfig = ActorScrapingConfig()
+    subtitles: SubtitleConfig = Field(default_factory=SubtitleConfig)
     agent: AgentConfig = AgentConfig()
     network: NetworkConfig = NetworkConfig()
     sr: SrConfig = SrConfig()
