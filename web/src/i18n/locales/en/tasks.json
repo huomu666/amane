@@ -83,7 +83,8 @@
     "delete": "Delete",
     "semantic_index": "Semantic index",
     "semantic_benchmark": "Benchmark",
-    "actor_push": "Push actors"
+    "actor_push": "Push actors",
+    "subtitle": "Subtitle scraping"
   },
   "loadMoreChildren": "Load more ({{count}})",
   "loadMoreChildren_one": "Load more ({{count}})",
@@ -198,7 +199,8 @@
       "delete": "Delete",
       "semantic_index": "Semantic index",
       "semantic_benchmark": "Benchmark",
-      "actor_push": "Push actors"
+      "actor_push": "Push actors",
+      "subtitle": "Subtitle scraping"
     },
     "cleanup": {
       "remove_missing_files": {
@@ -453,6 +455,21 @@
         "label": "Force overwrite",
         "description": "Overwrite existing images and person fields on the media server"
       }
+    },
+    "subtitle": {
+      "metadata_id": {
+        "label": "Movie ID"
+      },
+      "source": {
+        "label": "Subtitle source",
+        "options": {
+          "xunlei": "Thunder",
+          "subtitlecat": "SubtitleCat"
+        }
+      },
+      "key": {
+        "label": "Subtitle candidate key"
+      }
     }
   },
   "title": "Tasks",
@@ -476,5 +493,15 @@
   "worker": {
     "pause": "Pause",
     "resume": "Resume"
+  },
+  "subtitle": {
+    "status": {
+      "saved": "Subtitle saved to Amane",
+      "already_saved": "A subtitle in the selected language is already saved",
+      "not_found": "No subtitles found",
+      "selection_required": "Select an edition or part on the movie detail page",
+      "source_failed": "Subtitle source unavailable"
+    },
+    "failedSources": "Failed sources: {{sources}}"
   }
 }

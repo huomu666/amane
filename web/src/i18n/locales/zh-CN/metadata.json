@@ -428,5 +428,30 @@
     "nextVideo": "随机播放下一部",
     "autoHint": "PotPlayer 将自动查找已连接的磁盘和共享目录。找不到文件时可以设置路径映射。",
     "manualMapping": "手动设置路径映射"
+  },
+  "subtitles": {
+    "title": "字幕",
+    "open": "管理字幕",
+    "hide": "收起字幕",
+    "hint": "字幕保存到 Amane 后，通过手动整理写入已配对的视频目录。不同剪辑版本可能需要调整时间轴。",
+    "language": "字幕语言",
+    "chinese": "简体与繁体中文",
+    "allLanguages": "全部语言",
+    "unknownLanguage": "未知语言",
+    "search": "搜索字幕",
+    "retry": "重新尝试",
+    "noCandidates": "未找到符合语言条件的字幕",
+    "save": "保存到 Amane",
+    "taskCreated": "字幕下载任务已创建",
+    "minutes": "分钟",
+    "saved": "已保存字幕",
+    "noSaved": "尚未保存字幕",
+    "fileUnavailable": "字幕文件不可用，请重新下载",
+    "remove": "删除字幕关联",
+    "removeConfirm": "确认删除此字幕关联？已写入媒体库的字幕文件将保留。",
+    "pairMedia": "配对媒体文件",
+    "pairHint": "选择字幕对应的版本或分集，随后执行手动整理。",
+    "downloadStatus": "最近下载任务",
+    "download": "下载文件"
   }
 }

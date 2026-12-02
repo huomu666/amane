@@ -79,6 +79,8 @@ function resultBranch(result: TaskResult, failed: boolean): ReactNode {
       );
     case "semantic_benchmark":
       return <BenchmarkFigures result={result} />;
+    case "subtitle":
+      return <SubtitleSummary result={result} />;
     case "actor_push":
       return <ActorPushSummary result={result} />;
     case "refresh":
@@ -482,4 +484,25 @@ function outcomeIcon(outcome: SiteOutcomeKind) {
     default:
       return assertNever(outcome);
   }
+}
+
+function SubtitleSummary({ result }: { result: Extract<TaskResult, { type: "subtitle" }> }) {
+  const { t } = useTranslation("tasks");
+  const messages = {
+    saved: t("subtitle.status.saved"),
+    already_saved: t("subtitle.status.already_saved"),
+    not_found: t("subtitle.status.not_found"),
+    selection_required: t("subtitle.status.selection_required"),
+    source_failed: t("subtitle.status.source_failed"),
+  };
+  return (
+    <Stack gap="xs">
+      <Text size="sm">{messages[result.status]}</Text>
+      {result.failed_sources && result.failed_sources.length > 0 && (
+        <Text size="xs" c="red">
+          {t("subtitle.failedSources", { sources: result.failed_sources.join(", ") })}
+        </Text>
+      )}
+    </Stack>
+  );
 }

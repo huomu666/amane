@@ -71,7 +71,8 @@
     "delete": "删除",
     "semantic_index": "语义索引",
     "semantic_benchmark": "性能测试",
-    "actor_push": "推送演员"
+    "actor_push": "推送演员",
+    "subtitle": "字幕刮削"
   },
   "loadMoreChildren": "加载更多 ({{count}})",
   "logView": {
@@ -166,7 +167,8 @@
       "delete": "删除",
       "semantic_index": "语义索引",
       "semantic_benchmark": "性能测试",
-      "actor_push": "推送演员"
+      "actor_push": "推送演员",
+      "subtitle": "字幕刮削"
     },
     "cleanup": {
       "remove_missing_files": {
@@ -422,6 +424,21 @@
         "label": "强制覆盖",
         "description": "覆盖媒体服务器上已有的头像与人物字段"
       }
+    },
+    "subtitle": {
+      "metadata_id": {
+        "label": "影片 ID"
+      },
+      "source": {
+        "label": "字幕来源",
+        "options": {
+          "xunlei": "迅雷",
+          "subtitlecat": "SubtitleCat"
+        }
+      },
+      "key": {
+        "label": "字幕候选标识"
+      }
     }
   },
   "title": "任务",
@@ -443,5 +460,15 @@
   "worker": {
     "pause": "暂停",
     "resume": "恢复"
+  },
+  "subtitle": {
+    "status": {
+      "saved": "字幕已保存到 Amane",
+      "already_saved": "已有所选语言的字幕",
+      "not_found": "未找到字幕",
+      "selection_required": "存在多个版本或分集歧义，请在影片详情选择",
+      "source_failed": "字幕来源访问失败"
+    },
+    "failedSources": "失败来源：{{sources}}"
   }
 }

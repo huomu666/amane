@@ -41,6 +41,7 @@ export const TASK_ICONS: Record<TaskType, Icon> = exhaustiveRecord<TaskType>()({
   semantic_index: IconSparkles,
   semantic_benchmark: IconGauge,
   actor_push: IconCloudUpload,
+  subtitle: IconCloudUpload,
 });
 
 const EMPTY_CHILD_STATUS: Required<TaskChildStatusCounts> = {

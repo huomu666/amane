@@ -74,6 +74,7 @@ import { proxyImageUrl } from "@/lib/utils";
 import { ProxyImage } from "@/components/media/proxy-image";
 import { CommentSection } from "@/components/media/comment-section";
 import { ExternalPlaybackMenu } from "@/components/media/external-playback-menu";
+import { SubtitlePanel } from "@/components/media/subtitle-panel";
 import { PlaybackPanel } from "@/components/media/playback-panel";
 import { LazyPlaybackPlayer } from "@/components/media/playback-player-lazy";
 import type { SeekRequest } from "@/components/media/playback-player";
@@ -891,6 +892,8 @@ function TitleDetailPage() {
         onSeekHandled={() => setSeekRequest(null)}
         onCanSeekChange={setCanSeek}
       />
+
+      <SubtitlePanel key={id} metadataId={id} files={data.files} />
 
       {/* 宽屏下并排, 窄屏落回上下叠放; 各自保持自然高度, 拉平会把空白挪进较短的一栏. */}
       <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="md" style={{ alignItems: "start" }}>

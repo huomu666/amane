@@ -12,7 +12,8 @@
     "sr": "图像超分",
     "llm": "LLM 翻译",
     "watermark": "水印",
-    "semantic": "语义检索"
+    "semantic": "语义检索",
+    "subtitles": "字幕刮削"
   },
   "config": {
     "loadError": "加载配置失败"
@@ -952,6 +953,25 @@
       "auto_maintain": {
         "label": "自动维护",
         "description": "图片变化后立即重算该条目的向量; 打开时模型常驻内存"
+      }
+    },
+    "subtitles": {
+      "auto_download": {
+        "label": "随影片刮削自动下载字幕",
+        "description": "候选唯一且分集明确时保存到 Amane，视频目录写入需要手动整理。"
+      },
+      "sources": {
+        "label": "字幕来源",
+        "$": {
+          "options": {
+            "xunlei": "迅雷",
+            "subtitlecat": "SubtitleCat"
+          }
+        }
+      },
+      "languages": {
+        "label": "字幕语言优先级",
+        "description": "使用语言代码，顺序决定优先级。"
       }
     }
   }

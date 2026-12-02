@@ -455,5 +455,30 @@
     "nextVideo": "Next random movie",
     "autoHint": "PotPlayer searches connected drives and network shares. Configure a path mapping if the file cannot be found.",
     "manualMapping": "Configure path mapping"
+  },
+  "subtitles": {
+    "title": "Subtitles",
+    "open": "Manage subtitles",
+    "hide": "Collapse",
+    "hint": "Subtitles are saved to Amane. Run Organize manually to copy them beside the paired videos. Different editions may require timing adjustments.",
+    "language": "Subtitle language",
+    "chinese": "Simplified and Traditional Chinese",
+    "allLanguages": "All languages",
+    "unknownLanguage": "Unknown language",
+    "search": "Search subtitles",
+    "retry": "Retry",
+    "noCandidates": "No subtitles match the selected language",
+    "save": "Save to Amane",
+    "taskCreated": "Subtitle download task created",
+    "minutes": "min",
+    "saved": "Saved subtitles",
+    "noSaved": "No saved subtitles",
+    "fileUnavailable": "Subtitle file unavailable. Download it again.",
+    "remove": "Remove subtitle",
+    "removeConfirm": "Remove this subtitle association? Files already copied to a library will remain.",
+    "pairMedia": "Paired media files",
+    "pairHint": "Select the corresponding edition or part, then run Organize manually.",
+    "downloadStatus": "Latest download task",
+    "download": "Download file"
   }
 }

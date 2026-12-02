@@ -12,7 +12,8 @@
     "sr": "Super Resolution",
     "llm": "LLM Translation",
     "watermark": "Watermark",
-    "semantic": "Semantic Search"
+    "semantic": "Semantic Search",
+    "subtitles": "Subtitle scraping"
   },
   "config": {
     "loadError": "Failed to load configuration"
@@ -952,6 +953,25 @@
       "auto_maintain": {
         "label": "Auto-maintain",
         "description": "Recompute an entry's vectors as soon as its images change; keeps the model resident"
+      }
+    },
+    "subtitles": {
+      "auto_download": {
+        "label": "Download subtitles after scraping",
+        "description": "Save unambiguous matches to Amane. Run Organize manually to copy files to the video directory."
+      },
+      "sources": {
+        "label": "Subtitle sources",
+        "$": {
+          "options": {
+            "xunlei": "Xunlei",
+            "subtitlecat": "SubtitleCat"
+          }
+        }
+      },
+      "languages": {
+        "label": "Subtitle language priority",
+        "description": "Language codes in preferred order."
       }
     }
   }
