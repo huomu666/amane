@@ -6,7 +6,7 @@ import pytest
 from amane.config import HotSettings
 from amane.db.models import Library, MediaFile, Metadata, Subtitle
 from amane.enums import MoveMode
-from amane.handlers.file import apply_file_operations, execute_file_operations
+from amane.handlers.file import apply_file_operations, commit_organized_media_file, execute_file_operations
 from amane.media import ResourceStore
 from amane.organize import PlaceOutcome, resolve_paths
 from amane.organize.subtitles import DownloadedSubtitleFile
@@ -140,5 +140,9 @@ async def test_organize_downloaded_subtitles_requires_media_pairing(
             safe_dirs=None,
         )
         assert result is not None and result.outcome is PlaceOutcome.PLACED
+        assert result.dest is not None
+        await commit_organized_media_file(repo, media, result.dest, tmp_path)
     assert {path.name for path in tmp_path.glob("*.srt")} == {f"MIDV-123-CD2.zh-CN.{subtitle.id}.srt"}
     assert resource_store.full_path(resource).read_bytes() == b"validated subtitle"
+    refreshed = [await repo.get_media_file(media.id) for media in files if media.id is not None]
+    assert [media.has_external_subtitle for media in refreshed if media is not None] == [False, True]
