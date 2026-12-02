@@ -1,3 +1,5 @@
+import hashlib
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -52,6 +54,18 @@ class SubtitleConflict:
     target: Path
 
 
+@dataclass(frozen=True, slots=True)
+class DownloadedSubtitleFile:
+    source: Path
+    subtitle_id: int
+    language: str | None
+    format: str
+
+    def logical_name(self, video_name: str) -> str:
+        language = re.sub(r"[^a-zA-Z0-9-]", "_", self.language or "und")
+        return f"{video_name}.{language}.{self.subtitle_id}.{self.format}"
+
+
 @in_thread
 def place_subtitles(
     sources: Sequence[Path],
@@ -65,6 +79,8 @@ def place_subtitles(
     link_dir: Path | None = None,
     link_name: str | None = None,
     actor_genders: Mapping[str, ActorGender] | None = None,
+    logical_names: Mapping[Path, str] | None = None,
+    compare_content: bool = False,
 ) -> list[SubtitleConflict]:
     """失败与冲突只记日志, 不抛异常; 返回被占用而跳过的字幕源与其目标."""
     conflicted: list[SubtitleConflict] = []
@@ -72,7 +88,7 @@ def place_subtitles(
         dest = resolve_subtitle_path(
             library,
             metadata,
-            sub,
+            Path(logical_names[sub]) if logical_names is not None else sub,
             video_dir=video_dest.parent,
             link_dir=link_dir,
             video_name=video_dest.stem,
@@ -83,6 +99,13 @@ def place_subtitles(
             safe_dirs=safe_dirs,
             actor_genders=actor_genders,
         )
+        if compare_content:
+            try:
+                if dest.is_file() and _content_hash(sub) == _content_hash(dest):
+                    continue
+            except OSError as error:
+                logger.warning("subtitle comparison failed", source=str(sub), dest=str(dest), error=str(error))
+                continue
         result = execute_organize.sync(
             source=sub,
             target_dir=dest.parent,
@@ -99,6 +122,11 @@ def place_subtitles(
             case PlaceOutcome.FAILED:
                 logger.warning("subtitle organize failed", source=str(sub), dest=str(dest), error=result.error)
     return conflicted
+
+
+def _content_hash(path: Path) -> bytes:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").digest()
 
 
 def _belongs(video: FileInfo, sub: FileInfo) -> bool:

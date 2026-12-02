@@ -35,6 +35,7 @@ from ..organize import (
     video_dest,
 )
 from ..organize.link import create_video_link
+from ..organize.subtitles import DownloadedSubtitleFile
 from ..parsing import ContentType, FileInfo, parse_file_info
 from ..utils.path import existing_disk_path as existing_disk_path_sync
 from ..utils.path import is_descendant, nfc_path, path_is_under
@@ -86,6 +87,7 @@ async def execute_file_operations(
     safe_dirs: Sequence[Path] | None = (),
     watermark_dir: Path | None = None,
     actor_genders: dict[str, ActorGender] | None = None,
+    downloaded_subtitles: Sequence[DownloadedSubtitleFile] = (),
 ) -> FileOperationsResult:
     """``file_info`` 由渲染路径的那一次 ``parse_file_info`` 产出, 必须带上 ``has_external_subtitle``.
 
@@ -184,6 +186,26 @@ async def execute_file_operations(
             actor_genders=actor_genders,
         )
 
+    if org_result.outcome is PlaceOutcome.PLACED and org_result.dest and library is not None:
+        for subtitle in downloaded_subtitles:
+            subtitle_conflicts.extend(
+                await place_subtitles(
+                    [subtitle.source],
+                    video_source=source_path,
+                    video_dest=org_result.dest,
+                    library=library,
+                    metadata=metadata,
+                    file_info=file_info,
+                    mode=MoveMode.COPY,
+                    safe_dirs=safe_dirs,
+                    link_dir=paths.link.parent if paths.link is not None else None,
+                    link_name=paths.link.stem if paths.link is not None else None,
+                    actor_genders=actor_genders,
+                    logical_names={subtitle.source: subtitle.logical_name(org_result.dest.stem)},
+                    compare_content=True,
+                )
+            )
+
     if org_result.outcome is PlaceOutcome.PLACED:
         logger.debug("file operations done", number=metadata.number, dest=str(org_result.dest), mode=str(move_mode))
         return FileOperationsResult(
@@ -231,6 +253,13 @@ async def apply_file_operations(
         safe_dirs=safe_dirs,
         actor_genders=actor_genders,
     )
+    downloaded_subtitles: list[DownloadedSubtitleFile] = []
+    for subtitle in await repo.subtitles_for_media(media_file_id):
+        source = await resource_store.resolve(subtitle.normalized_locator)
+        if source is None or subtitle.id is None:
+            logger.warning("saved subtitle resource missing", subtitle_id=subtitle.id, media_file_id=media_file_id)
+            continue
+        downloaded_subtitles.append(DownloadedSubtitleFile(source, subtitle.id, subtitle.language, subtitle.format))
     return await execute_file_operations(
         media_file,
         metadata,
@@ -247,6 +276,7 @@ async def apply_file_operations(
         safe_dirs=safe_dirs,
         watermark_dir=watermark_dir,
         actor_genders=actor_genders,
+        downloaded_subtitles=downloaded_subtitles,
     )
 
 
@@ -711,6 +741,9 @@ async def _collect_live_resource_refs(repo: Repository) -> tuple[set[str], set[s
         offset += len(actors)
         if len(actors) < page:
             break
+    for subtitle in await repo.list_subtitles():
+        _add_resource_ref(subtitle.original_locator, live_urls, live_hashes)
+        _add_resource_ref(subtitle.normalized_locator, live_urls, live_hashes)
     return live_urls, live_hashes
 
 
@@ -751,8 +784,9 @@ class CleanupHandler(TaskHandler[CleanupPayload, CleanupResult]):
 
         # 删除不被 Metadata / Actor URL 引用的 Resource.
         if payload.remove_unreferenced_resources:
-            live_urls, live_hashes = await _collect_live_resource_refs(self._repo)
-            resources_removed = await self._resource_store.purge_unreferenced(live_urls, live_hashes)
+            async with self._resource_store.reference_guard:
+                live_urls, live_hashes = await _collect_live_resource_refs(self._repo)
+                resources_removed = await self._resource_store.purge_unreferenced(live_urls, live_hashes)
 
         logger.info("cleanup completed", files_removed=files_removed, resources_removed=resources_removed)
 
