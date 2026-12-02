@@ -105,6 +105,8 @@ function unknownRow(row: never): void {
 
 export function foldTrace(rows: readonly TraceRow[]): AgentMessage[] {
   const messages: AgentMessage[] = [];
+  /** 已出现的用户输入 id; 同 id 只保留首条, 见 `user_message` 分支. */
+  const seen = new Set<string>();
   let parts: AgentPart[] = [];
   let keys: (string | null)[] = [];
   let approvals: Interrupt[] = [];
@@ -143,12 +145,13 @@ export function foldTrace(rows: readonly TraceRow[]): AgentMessage[] {
     switch (row.type) {
       case "user_message": {
         flush();
-        messages.push({
-          // 沿用服务端记下的客户端消息 id: 回放被再次送回服务端时, 它据此认出这已是一条旧输入.
-          id: row.message_id ?? `trace-u-${row.seq ?? messages.length}`,
-          role: "user",
-          content: [{ type: "text", text: row.text }],
-        });
+        // 沿用服务端记下的客户端消息 id: 回放被再次送回服务端时, 它据此认出这已是一条旧输入.
+        const id = row.message_id ?? `trace-u-${row.seq ?? messages.length}`;
+        // 同一 id 的重复输入是旧版本重放误判留下的; 重复 id 会让 assistant-ui 的 thread.reset 抛错,
+        // 整段会话打不开. 只留首条, 它才是这段对话里真正的那次提问.
+        if (seen.has(id)) break;
+        seen.add(id);
+        messages.push({ id, role: "user", content: [{ type: "text", text: row.text }] });
         break;
       }
 

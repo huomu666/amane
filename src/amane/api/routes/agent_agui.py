@@ -44,7 +44,7 @@ from pydantic import JsonValue
 from pydantic_ai import AgentRunResult, DeferredToolRequests, RunContext, capture_run_messages
 from pydantic_ai.capabilities import AbstractCapability
 from pydantic_ai.exceptions import RunCancelled
-from pydantic_ai.messages import ModelMessage, ModelRequest, ModelResponse, UserPromptPart
+from pydantic_ai.messages import ModelMessage, ModelRequest, ModelResponse
 from pydantic_ai.models import ModelRequestContext
 from pydantic_ai.ui.ag_ui import AGUIAdapter
 from pydantic_ai.usage import RunUsage
@@ -88,78 +88,80 @@ def _content_text(content: str | list[InputContent]) -> str:
     return "".join(part.text for part in content if isinstance(part, TextInputContent))
 
 
-def _history_user_texts(history: Sequence[ModelMessage]) -> list[str]:
-    """服务端历史里的用户输入文本."""
-    texts: list[str] = []
-    for message in history:
-        if not isinstance(message, ModelRequest):
-            continue
-        for part in message.parts:
-            if isinstance(part, UserPromptPart) and isinstance(part.content, str):
-                texts.append(part.content)
-                break
-    return texts
+def _consumed_inputs(rows: Sequence[TraceRow]) -> tuple[set[str], list[str]]:
+    """已入库的用户输入: 有 id 的收 id, 缺 id 的旧行按出现顺序收文本.
 
-
-def _consumed_ids(rows: Sequence[TraceRow]) -> set[str] | None:
-    """已入库的用户输入 id; 只要有一条是早于该字段写入的, 就返回 None, 整段退回按文本比对.
-
-    混用两种口径会漏判: 旧行在页面里的 id 由 `seq` 现编, 永远不在已入库集合里, 按 id 切会把整段历史
-    当成新输入重跑.
+    两种口径并存而不互相降级: 旧行在页面里的 id 由 `seq` 现编, 只有文本可比; 有 id 的行按 id 认,
+    不受旧行影响. 只要有一条旧行就整段退回文本比对, 文本一旦对不上就会把整段重放当成新输入重跑
+    并重复落盘 (重复 id 会让页面打不开).
     """
     ids: set[str] = set()
+    texts: list[str] = []
     for row in rows:
-        if isinstance(row, UserMessageRow):
-            if row.message_id is None:
-                return None
+        if not isinstance(row, UserMessageRow):
+            continue
+        if row.message_id is None:
+            if row.text:
+                texts.append(row.text)
+        else:
             ids.add(row.message_id)
-    return ids
+    return ids, texts
 
 
-def _first_unconsumed(client: Sequence[Message], consumed: set[str]) -> int | None:
-    """客户端回放里第一条尚未入库的用户输入的位置; 全都已入库 (或没有用户输入) 时报 None."""
-    for index, message in enumerate(client):
-        if isinstance(message, UserMessage) and _content_text(message.content) and message.id not in consumed:
-            return index
-    return None
+def _first_unconsumed(client: Sequence[Message], consumed_ids: set[str], legacy_texts: Sequence[str]) -> int | None:
+    """客户端回放里第一条尚未入库的用户输入的位置; 全都已入库 (或没有用户输入) 时报 None.
 
-
-def _new_messages(
-    client: Sequence[Message], history: Sequence[ModelMessage], consumed: set[str] | None
-) -> list[Message]:
-    """客户端本次要送的新内容.
-
-    AG-UI 输入契约要求客户端回放整段会话, 而服务端历史 (`SessionStore`) 才是权威, 故按**用户输入**切分:
-    开头若干条已入库的输入与服务端一一对应, 落在第一条未入库输入之前的都算重放.
-
-    切分按消息 id 而不是条数: 取消与失败的回合只在 `events.jsonl` 留用户输入、不进 `messages.json`,
-    两侧的条数本就不相等, 按位置比对会把重放里的旧输入当成新输入再跑一轮 (重复回答与日志膨胀的由来).
-    `consumed` 为 None 时没有 id 可依, 退回按文本顺序比对.
-
-    不能逐条比对全部消息: 一个回合里的工具调用在服务端是「一次模型请求一条消息」, 在客户端回放里是
-    合并后的一个助手气泡, 两侧分组不同, 逐条比对必然错位并把旧内容重新送给模型.
+    id 命中即算重放: 取消与失败的回合只在回放行留用户输入、不进 `messages.json`, 照样已入库.
+    id 未命中时只有按**顺序**与缺 id 旧行对上的才算重放. 文本先比: 旧行在页面里的 id 由 `seq` 现编,
+    其中一部分又被重放落盘成了 `message_id`, 同一条输入于是既有旧行又有带 id 的行, 只按 id 认会让
+    两条口径错位. 旧行是加 id 之前的连续前缀, 重放与日志同序, 按序比对即可.
     """
-    if consumed:
-        index = _first_unconsumed(client, consumed)
-        return [] if index is None else list(client[index:])
-    return _new_messages_by_text(client, history)
-
-
-def _new_messages_by_text(client: Sequence[Message], history: Sequence[ModelMessage]) -> list[Message]:
-    """按用户文本顺序切分重放; 仅用于没有 id 的旧日志."""
-    replayed = _history_user_texts(history)
-    matched = 0
+    legacy = 0
     for index, message in enumerate(client):
         if not isinstance(message, UserMessage):
             continue
         text = _content_text(message.content)
         if not text:
             continue
-        if matched < len(replayed) and replayed[matched] == text:
-            matched += 1
+        if legacy < len(legacy_texts) and text == legacy_texts[legacy]:
+            legacy += 1
             continue
-        return list(client[index:])
-    return []
+        if message.id in consumed_ids:
+            continue
+        return index
+    return None
+
+
+def _new_messages(client: Sequence[Message], consumed_ids: set[str], legacy_texts: Sequence[str]) -> list[Message]:
+    """客户端本次要送的新内容.
+
+    AG-UI 输入契约要求客户端回放整段会话, 而服务端历史 (`SessionStore`) 才是权威, 故按**用户输入**切分:
+    落在第一条未入库输入之前的都算重放.
+
+    切分按消息 id 而不是条数: 取消与失败的回合只在 `events.jsonl` 留用户输入、不进 `messages.json`,
+    两侧的条数本就不相等, 按位置比对会把重放里的旧输入当成新输入再跑一轮 (重复回答与日志膨胀的由来).
+
+    不能逐条比对全部消息: 一个回合里的工具调用在服务端是「一次模型请求一条消息」, 在客户端回放里是
+    合并后的一个助手气泡, 两侧分组不同, 逐条比对必然错位并把旧内容重新送给模型.
+    """
+    index = _first_unconsumed(client, consumed_ids, legacy_texts)
+    return [] if index is None else list(client[index:])
+
+
+def _unappended(inputs: Sequence[tuple[str, str]], consumed_ids: set[str]) -> list[tuple[str, str]]:
+    """本轮要落盘的用户输入: 同 id 只落一次, 已入库的跳过.
+
+    切分已排除已入库的输入, 这里兜住客户端重复回放同一条的情况: 重复的 `user_message` 行会让页面
+    折叠出重复 id, assistant-ui 的 `thread.reset` 直接抛错, 整段会话打不开.
+    """
+    seen = set(consumed_ids)
+    fresh: list[tuple[str, str]] = []
+    for text, message_id in inputs:
+        if message_id in seen:
+            continue
+        seen.add(message_id)
+        fresh.append((text, message_id))
+    return fresh
 
 
 def _new_user_inputs(messages: Sequence[Message]) -> list[tuple[str, str]]:
@@ -322,9 +324,10 @@ async def run_agent_agui(
         store = service.store_for(session_id)
         history: list[ModelMessage] = list(store.load_messages() or [])
         adapter = await AGUIAdapter[AgentDeps, str | DeferredToolRequests].from_request(request, agent=agent)
-        incoming = _new_messages(list(adapter.run_input.messages), history, _consumed_ids(store.ui_events()))
+        consumed_ids, legacy_texts = _consumed_inputs(store.ui_events())
+        incoming = _new_messages(list(adapter.run_input.messages), consumed_ids, legacy_texts)
         adapter.run_input.messages = incoming
-        for text, message_id in _new_user_inputs(incoming):
+        for text, message_id in _unappended(_new_user_inputs(incoming), consumed_ids):
             await store.append_row(UserMessageRow(type="user_message", text=text, message_id=message_id))
 
         start_seq = store.last_seq

@@ -414,21 +414,23 @@ async def test_cancelled_turn_clears_pending_approvals(app: FastAPI, client: Asy
 
 
 @pytest.mark.parametrize(
-    ("message_ids", "expected"),
+    ("message_ids", "expected_ids", "expected_texts"),
     [
-        ([None], None),
-        (["a", None, "b"], None),
-        (["a", "b"], {"a", "b"}),
+        ([None], set(), ["问题0"]),
+        (["a", None, "b"], {"a", "b"}, ["问题1"]),
+        (["a", "b"], {"a", "b"}, []),
     ],
     ids=["全部旧行", "新旧混杂", "全部带 id"],
 )
-def test_consumed_ids_falls_back_on_legacy_rows(message_ids: list[str | None], expected: set[str] | None) -> None:
-    """有一条旧行就整段退回文本比对: 旧行在页面上没有稳定 id, 按 id 切会把整段历史当成新输入."""
+def test_consumed_inputs_keeps_ids_and_legacy_texts(
+    message_ids: list[str | None], expected_ids: set[str], expected_texts: list[str]
+) -> None:
+    """两种口径并存: 缺 id 的旧行收文本, 有 id 的行收 id, 不因旧行而整段降级."""
     rows = [
         UserMessageRow(type="user_message", text=f"问题{index}", message_id=message_id)
         for index, message_id in enumerate(message_ids)
     ]
-    assert agent_agui._consumed_ids(rows) == expected
+    assert agent_agui._consumed_inputs(rows) == (expected_ids, expected_texts)
 
 
 @pytest.mark.asyncio
@@ -922,22 +924,24 @@ def _agui_messages(*items: tuple[str, str]) -> list[UserMessage | AssistantMessa
     return built
 
 
-def _history(*texts: str) -> list[ModelMessage]:
-    return [ModelRequest(parts=[UserPromptPart(content=text)]) for text in texts]
-
-
 @pytest.mark.parametrize(
-    ("replayed", "consumed", "history_texts", "expected"),
+    ("replayed", "consumed_ids", "legacy_texts", "expected"),
     [
-        ([], None, [], []),
-        ([("assistant", "答")], None, ["旧问"], []),
-        ([("user", "旧问")], None, ["旧问"], []),
-        ([("user", "旧问"), ("assistant", "旧答"), ("user", "新问")], None, ["旧问"], ["新问"]),
-        ([("user", "改过的旧问")], None, ["旧问"], ["改过的旧问"]),
-        # 没有已入库 id 可依 (旧日志) 时才退回文本比对: 此时文本对不上即为新输入
-        ([("user", "旧问")], None, [], ["旧问"]),
+        ([], set(), [], []),
+        ([("assistant", "答")], set(), ["旧问"], []),
+        ([("user", "旧问")], set(), ["旧问"], []),
+        ([("user", "旧问"), ("assistant", "旧答"), ("user", "新问")], set(), ["旧问"], ["新问"]),
+        ([("user", "改过的旧问")], set(), ["旧问"], ["改过的旧问"]),
+        # 旧行只能按文本认: 文本对不上即为新输入
+        ([("user", "旧问")], set(), [], ["旧问"]),
+        # 旧行与 id 混用: 缺 id 的按顺序比文本, 有 id 的按 id 认, 互不影响
+        ([("user", "旧问"), ("user", "甲"), ("user", "乙")], {"m1"}, ["旧问"], ["乙"]),
+        # 旧行的文本先比: 同一条输入的 id 已随重放落盘时, 不能让两条口径错位而把后续重放当新输入
+        ([("user", "甲"), ("user", "乙"), ("user", "丙")], {"m0"}, ["甲", "乙"], ["丙"]),
+        # 文本匹配按顺序: 旧行之前冒出来的输入算新输入
+        ([("user", "乙"), ("user", "旧问")], set(), ["旧问"], ["乙", "旧问"]),
         # id 全部命中即全部算重放, 与服务端历史的条数无关 — 取消 / 失败的回合本就不进历史
-        ([("user", "甲"), ("user", "乙")], {"m0"}, ["甲"], ["乙"]),
+        ([("user", "甲"), ("user", "乙")], {"m0"}, [], ["乙"]),
         ([("user", "甲"), ("user", "乙")], {"m0", "m1"}, [], []),
     ],
     ids=[
@@ -947,16 +951,36 @@ def _history(*texts: str) -> list[ModelMessage]:
         "追加新输入",
         "重放被编辑",
         "旧日志无 id 按文本",
+        "旧行与 id 混用",
+        "旧行文本优先",
+        "文本顺序错位",
         "已入库的在前",
         "全部已入库",
     ],
 )
 def test_new_messages_keeps_only_unseen_user_input(
-    replayed: list[tuple[str, str]], consumed: set[str] | None, history_texts: list[str], expected: list[str]
+    replayed: list[tuple[str, str]], consumed_ids: set[str], legacy_texts: list[str], expected: list[str]
 ) -> None:
-    """没有 id 可依时按用户输入切分: 与服务端历史逐条相等的开头被裁掉, 之后的内容整段算本轮新输入."""
-    incoming = agent_agui._new_messages(_agui_messages(*replayed), _history(*history_texts), consumed)
+    """按用户输入切分重放: id 命中的、与缺 id 旧行按序对上的都裁掉, 之后的内容整段算本轮新输入."""
+    incoming = agent_agui._new_messages(_agui_messages(*replayed), consumed_ids, legacy_texts)
     assert [text for text, _ in agent_agui._new_user_inputs(incoming)] == expected
+
+
+@pytest.mark.parametrize(
+    ("inputs", "consumed_ids", "expected"),
+    [
+        ([("甲", "m1")], set(), [("甲", "m1")]),
+        ([("甲", "m1")], {"m1"}, []),
+        ([("甲", "m1"), ("甲", "m1")], set(), [("甲", "m1")]),
+        ([("甲", "m1"), ("乙", "m2"), ("甲", "m1")], {"m2"}, [("甲", "m1")]),
+    ],
+    ids=["首次落盘", "已入库", "客户端重复回放", "混入已入库"],
+)
+def test_unappended_drops_duplicate_ids(
+    inputs: list[tuple[str, str]], consumed_ids: set[str], expected: list[tuple[str, str]]
+) -> None:
+    """同一 id 只落一次: 重复的 user_message 行会让页面折叠出重复 id, 会话打不开."""
+    assert agent_agui._unappended(inputs, consumed_ids) == expected
 
 
 @pytest.mark.asyncio
