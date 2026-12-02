@@ -1849,6 +1849,7 @@ export type HotSettings = {
     scraping?: ScrapingConfig;
     media_server?: MediaServerConfig;
     actor_scraping?: ActorScrapingConfig;
+    subtitles?: SubtitleConfig;
     agent?: AgentConfig;
     network?: NetworkConfig;
     sr?: SrConfig;
@@ -4247,6 +4248,48 @@ export type SavedQueryUpdateRequest = {
 };
 
 /**
+ * SavedSubtitle
+ */
+export type SavedSubtitle = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Source
+     */
+    source: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Language
+     */
+    language: string | null;
+    /**
+     * Format
+     */
+    format: string;
+    /**
+     * Duration Seconds
+     */
+    duration_seconds: number | null;
+    /**
+     * Cd
+     */
+    cd: number | null;
+    /**
+     * Media File Ids
+     */
+    media_file_ids: Array<number>;
+    /**
+     * Available
+     */
+    available: boolean;
+};
+
+/**
  * ScanInvalidResult
  */
 export type ScanInvalidResult = {
@@ -5089,6 +5132,130 @@ export type SrConfig = {
 export type SrPreset = 'realesr-photo-4x' | 'waifu-photo-2x';
 
 /**
+ * SubtitleCandidate
+ */
+export type SubtitleCandidate = {
+    /**
+     * Source
+     */
+    source: string;
+    /**
+     * Key
+     */
+    key: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Language
+     */
+    language?: string | null;
+    /**
+     * Format
+     */
+    format: string;
+    /**
+     * Duration Seconds
+     */
+    duration_seconds?: number | null;
+    /**
+     * Cd
+     */
+    cd?: number | null;
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
+ * SubtitleConfig
+ */
+export type SubtitleConfig = {
+    /**
+     * Auto Download
+     */
+    auto_download?: boolean;
+    /**
+     * Sources
+     */
+    sources?: Array<'xunlei' | 'subtitlecat'>;
+    /**
+     * Languages
+     */
+    languages?: Array<string>;
+};
+
+/**
+ * SubtitleDownloadRequest
+ */
+export type SubtitleDownloadRequest = {
+    /**
+     * Source
+     */
+    source: 'xunlei' | 'subtitlecat';
+    /**
+     * Key
+     */
+    key: string;
+};
+
+/**
+ * SubtitlePairRequest
+ */
+export type SubtitlePairRequest = {
+    /**
+     * Media File Ids
+     */
+    media_file_ids: Array<number>;
+};
+
+/**
+ * SubtitleResult
+ */
+export type SubtitleResult = {
+    /**
+     * Type
+     */
+    type?: 'subtitle';
+    /**
+     * Status
+     */
+    status: 'saved' | 'already_saved' | 'not_found' | 'selection_required' | 'source_failed';
+    /**
+     * Subtitle Id
+     */
+    subtitle_id?: number | null;
+    /**
+     * Failed Sources
+     */
+    failed_sources?: Array<string>;
+};
+
+/**
+ * SubtitleSubmission
+ */
+export type SubtitleSubmission = {
+    /**
+     * Type
+     */
+    type: 'subtitle';
+    /**
+     * Metadata Id
+     */
+    metadata_id: number;
+    /**
+     * Source
+     */
+    source: 'xunlei' | 'subtitlecat';
+    /**
+     * Key
+     */
+    key: string;
+};
+
+/**
  * TaskBatchAction
  */
 export type TaskBatchAction = 'cancel' | 'delete' | 'retry';
@@ -5147,7 +5314,7 @@ export type TaskBatchSubmitRequest = {
     /**
      * Submissions
      */
-    submissions: Array<RefreshSubmission | OrganizeSubmission | ScanInvalidSubmission | DeleteSubmission | ScrapeSubmission | CleanupSubmission | UpscaleSubmission | R18ImportSubmission | ActorScrapeSubmission | ActorPushSubmission | RescrapeSubmission | SemanticIndexSubmission | SemanticBenchmarkSubmission>;
+    submissions: Array<RefreshSubmission | OrganizeSubmission | ScanInvalidSubmission | DeleteSubmission | ScrapeSubmission | CleanupSubmission | UpscaleSubmission | R18ImportSubmission | ActorScrapeSubmission | ActorPushSubmission | RescrapeSubmission | SemanticIndexSubmission | SemanticBenchmarkSubmission | SubtitleSubmission>;
 };
 
 /**
@@ -5443,6 +5610,8 @@ export type TaskResponse = {
     } & DeleteResult) | ({
         type: 'scrape';
     } & ScrapeResult) | ({
+        type: 'subtitle';
+    } & SubtitleResult) | ({
         type: 'cleanup';
     } & CleanupResult) | ({
         type: 'upscale';
@@ -5474,7 +5643,7 @@ export type TaskStatus = 'queued' | 'running' | 'done' | 'failed';
 /**
  * TaskType
  */
-export type TaskType = 'scrape' | 'organize' | 'refresh' | 'cleanup' | 'upscale' | 'r18_import' | 'actor_scrape' | 'rescrape' | 'scan_invalid' | 'delete' | 'semantic_index' | 'semantic_benchmark' | 'actor_push';
+export type TaskType = 'scrape' | 'subtitle' | 'organize' | 'refresh' | 'cleanup' | 'upscale' | 'r18_import' | 'actor_scrape' | 'rescrape' | 'scan_invalid' | 'delete' | 'semantic_index' | 'semantic_benchmark' | 'actor_push';
 
 /**
  * TaskWorkerResponse
@@ -6941,6 +7110,205 @@ export type MergeMetadataResponses = {
 };
 
 export type MergeMetadataResponse = MergeMetadataResponses[keyof MergeMetadataResponses];
+
+export type ListSubtitlesData = {
+    body?: never;
+    path: {
+        /**
+         * Metadata Id
+         */
+        metadata_id: number;
+    };
+    query?: never;
+    url: '/api/metadata/{metadata_id}/subtitles';
+};
+
+export type ListSubtitlesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListSubtitlesError = ListSubtitlesErrors[keyof ListSubtitlesErrors];
+
+export type ListSubtitlesResponses = {
+    /**
+     * Response List Subtitles
+     *
+     * Successful Response
+     */
+    200: Array<SavedSubtitle>;
+};
+
+export type ListSubtitlesResponse = ListSubtitlesResponses[keyof ListSubtitlesResponses];
+
+export type SearchSubtitlesData = {
+    body?: never;
+    path: {
+        /**
+         * Metadata Id
+         */
+        metadata_id: number;
+    };
+    query: {
+        /**
+         * Source
+         */
+        source: 'xunlei' | 'subtitlecat';
+    };
+    url: '/api/metadata/{metadata_id}/subtitles/search';
+};
+
+export type SearchSubtitlesErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type SearchSubtitlesError = SearchSubtitlesErrors[keyof SearchSubtitlesErrors];
+
+export type SearchSubtitlesResponses = {
+    /**
+     * Response Search Subtitles
+     *
+     * Successful Response
+     */
+    200: Array<SubtitleCandidate>;
+};
+
+export type SearchSubtitlesResponse = SearchSubtitlesResponses[keyof SearchSubtitlesResponses];
+
+export type CreateSubtitleTaskData = {
+    body: SubtitleDownloadRequest;
+    path: {
+        /**
+         * Metadata Id
+         */
+        metadata_id: number;
+    };
+    query?: never;
+    url: '/api/metadata/{metadata_id}/subtitles/tasks';
+};
+
+export type CreateSubtitleTaskErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type CreateSubtitleTaskError = CreateSubtitleTaskErrors[keyof CreateSubtitleTaskErrors];
+
+export type CreateSubtitleTaskResponses = {
+    /**
+     * Successful Response
+     */
+    200: TaskResponse;
+};
+
+export type CreateSubtitleTaskResponse = CreateSubtitleTaskResponses[keyof CreateSubtitleTaskResponses];
+
+export type DownloadSubtitleFileData = {
+    body?: never;
+    path: {
+        /**
+         * Metadata Id
+         */
+        metadata_id: number;
+        /**
+         * Subtitle Id
+         */
+        subtitle_id: number;
+    };
+    query?: never;
+    url: '/api/metadata/{metadata_id}/subtitles/{subtitle_id}/file';
+};
+
+export type DownloadSubtitleFileErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DownloadSubtitleFileError = DownloadSubtitleFileErrors[keyof DownloadSubtitleFileErrors];
+
+export type DownloadSubtitleFileResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type DeleteSubtitleData = {
+    body?: never;
+    path: {
+        /**
+         * Metadata Id
+         */
+        metadata_id: number;
+        /**
+         * Subtitle Id
+         */
+        subtitle_id: number;
+    };
+    query?: never;
+    url: '/api/metadata/{metadata_id}/subtitles/{subtitle_id}';
+};
+
+export type DeleteSubtitleErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type DeleteSubtitleError = DeleteSubtitleErrors[keyof DeleteSubtitleErrors];
+
+export type DeleteSubtitleResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type DeleteSubtitleResponse = DeleteSubtitleResponses[keyof DeleteSubtitleResponses];
+
+export type PairSubtitleMediaData = {
+    body: SubtitlePairRequest;
+    path: {
+        /**
+         * Metadata Id
+         */
+        metadata_id: number;
+        /**
+         * Subtitle Id
+         */
+        subtitle_id: number;
+    };
+    query?: never;
+    url: '/api/metadata/{metadata_id}/subtitles/{subtitle_id}/media';
+};
+
+export type PairSubtitleMediaErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PairSubtitleMediaError = PairSubtitleMediaErrors[keyof PairSubtitleMediaErrors];
+
+export type PairSubtitleMediaResponses = {
+    /**
+     * Successful Response
+     */
+    204: void;
+};
+
+export type PairSubtitleMediaResponse = PairSubtitleMediaResponses[keyof PairSubtitleMediaResponses];
 
 export type BrowserBackendsData = {
     body?: never;
@@ -8921,7 +9289,9 @@ export type SubmitTaskData = {
         type: 'semantic_index';
     } & SemanticIndexSubmission) | ({
         type: 'semantic_benchmark';
-    } & SemanticBenchmarkSubmission);
+    } & SemanticBenchmarkSubmission) | ({
+        type: 'subtitle';
+    } & SubtitleSubmission);
     path?: never;
     query?: never;
     url: '/api/tasks';

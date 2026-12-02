@@ -93,3 +93,7 @@ descriptor 声明来源能力、支持的内容类型、语言、访问 URL、`t
 刮削任务的 Hot 配置快照包含 `plugins` section, 其中的密钥字段按 [observability.md](observability.md) 的脱敏规则处理. 插件来源使用与内置来源相同的 `SiteOutcomeRecord` 和 HTTP 记录格式. 任务记录当前保存来源 ID 与插件配置, 不保存 descriptor / version 快照; 插件版本快照与回放兼容性尚未纳入当前 API 版本.
 
 面向社区作者的开发步骤见 [用户文档](../user/plugins.md), 本文只写本仓库主机侧契约. 当前不支持插件自定义任务、数据库迁移、API 路由、React 页面、演员来源、进程隔离、插件自带第三方依赖; 需要其它能力时应先扩展插件 API 版本和对应的权限边界.
+
+## 字幕来源
+
+字幕来源目前为 `src/amane/subtitles/sources.py` 内部适配器, 不声明公开插件能力, 不进入影片聚合或播放源目录. 搜索与下载沿用主机网络配置; 字幕候选携带语言, 不使用影片字段的多语言展开. 保存与整理边界见 [task-system.md](task-system.md) 的字幕任务.

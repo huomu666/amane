@@ -28,6 +28,7 @@ HTTP 宿主与 DI 在 `app.py` / `deps.py` / `middleware.py` / `spa.py`; `routes
 | `config` | `/config` | HotSettings + schema |
 | `plugins` | `/plugins` | 插件目录、安装 / 卸载 / 热扫描、配置 schema 与启用状态 |
 | `network` | `/network` | 刮削来源连通性探测 / 浏览器后端可用性 |
+| `subtitles` | `/metadata/{metadata_id}/subtitles` | 来源搜索、下载任务、已保存文件与媒体配对 |
 | `playback` | `/playback` | 播放源列表与码流 |
 | `files` | `/files` | 目录浏览; 契约见下 |
 | `resources` | `/resources` | 本地资源 + `GET /proxy` |

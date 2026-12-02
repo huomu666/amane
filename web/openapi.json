@@ -1785,6 +1785,310 @@
         }
       }
     },
+    "/api/metadata/{metadata_id}/subtitles": {
+      "get": {
+        "tags": [
+          "subtitles"
+        ],
+        "summary": "List Subtitles",
+        "operationId": "list_subtitles",
+        "parameters": [
+          {
+            "name": "metadata_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Metadata Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SavedSubtitle"
+                  },
+                  "title": "Response List Subtitles"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/metadata/{metadata_id}/subtitles/search": {
+      "get": {
+        "tags": [
+          "subtitles"
+        ],
+        "summary": "Search Subtitles",
+        "operationId": "search_subtitles",
+        "parameters": [
+          {
+            "name": "metadata_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Metadata Id"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "xunlei",
+                "subtitlecat"
+              ],
+              "type": "string",
+              "title": "Source"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SubtitleCandidate"
+                  },
+                  "title": "Response Search Subtitles"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/metadata/{metadata_id}/subtitles/tasks": {
+      "post": {
+        "tags": [
+          "subtitles"
+        ],
+        "summary": "Create Subtitle Task",
+        "operationId": "create_subtitle_task",
+        "parameters": [
+          {
+            "name": "metadata_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Metadata Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubtitleDownloadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/metadata/{metadata_id}/subtitles/{subtitle_id}/file": {
+      "get": {
+        "tags": [
+          "subtitles"
+        ],
+        "summary": "Download Subtitle File",
+        "operationId": "download_subtitle_file",
+        "parameters": [
+          {
+            "name": "metadata_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Metadata Id"
+            }
+          },
+          {
+            "name": "subtitle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Subtitle Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/metadata/{metadata_id}/subtitles/{subtitle_id}": {
+      "delete": {
+        "tags": [
+          "subtitles"
+        ],
+        "summary": "Delete Subtitle",
+        "operationId": "delete_subtitle",
+        "parameters": [
+          {
+            "name": "metadata_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Metadata Id"
+            }
+          },
+          {
+            "name": "subtitle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Subtitle Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/metadata/{metadata_id}/subtitles/{subtitle_id}/media": {
+      "put": {
+        "tags": [
+          "subtitles"
+        ],
+        "summary": "Pair Subtitle Media",
+        "operationId": "pair_subtitle_media",
+        "parameters": [
+          {
+            "name": "metadata_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Metadata Id"
+            }
+          },
+          {
+            "name": "subtitle_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Subtitle Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubtitlePairRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/network/browser": {
       "get": {
         "tags": [
@@ -5232,6 +5536,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/SemanticBenchmarkSubmission"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SubtitleSubmission"
                   }
                 ],
                 "discriminator": {
@@ -5249,7 +5556,8 @@
                     "actor_push": "#/components/schemas/ActorPushSubmission",
                     "rescrape": "#/components/schemas/RescrapeSubmission",
                     "semantic_index": "#/components/schemas/SemanticIndexSubmission",
-                    "semantic_benchmark": "#/components/schemas/SemanticBenchmarkSubmission"
+                    "semantic_benchmark": "#/components/schemas/SemanticBenchmarkSubmission",
+                    "subtitle": "#/components/schemas/SubtitleSubmission"
                   }
                 },
                 "title": "Req"
@@ -10407,6 +10715,9 @@
               "gfriends_repo": "https://github.com/gfriends/gfriends"
             }
           },
+          "subtitles": {
+            "$ref": "#/components/schemas/SubtitleConfig"
+          },
           "agent": {
             "$ref": "#/components/schemas/AgentConfig",
             "default": {
@@ -14812,6 +15123,83 @@
         "title": "SavedQueryUpdateRequest",
         "description": "仅名称 / 描述 / SQL 三项, 未知键被忽略; 显式 null 一律 422, 省略键才是「不更新」.\n\n字段不从 DB 模型派生: ``create_partial_model`` 会丢弃 ``StringConstraints``;\n约束别名与创建请求共用."
       },
+      "SavedSubtitle": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "format": {
+            "type": "string",
+            "title": "Format"
+          },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Seconds"
+          },
+          "cd": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cd"
+          },
+          "media_file_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Media File Ids"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "name",
+          "language",
+          "format",
+          "duration_seconds",
+          "cd",
+          "media_file_ids",
+          "available"
+        ],
+        "title": "SavedSubtitle"
+      },
       "ScanInvalidResult": {
         "properties": {
           "type": {
@@ -16356,6 +16744,226 @@
         ],
         "title": "SrPreset"
       },
+      "SubtitleCandidate": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "format": {
+            "type": "string",
+            "title": "Format"
+          },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Seconds"
+          },
+          "cd": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cd"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "key",
+          "name",
+          "format",
+          "url"
+        ],
+        "title": "SubtitleCandidate"
+      },
+      "SubtitleConfig": {
+        "properties": {
+          "auto_download": {
+            "type": "boolean",
+            "title": "Auto Download",
+            "default": false
+          },
+          "sources": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "xunlei",
+                "subtitlecat"
+              ]
+            },
+            "type": "array",
+            "title": "Sources",
+            "default": [
+              "xunlei",
+              "subtitlecat"
+            ]
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Languages"
+          }
+        },
+        "type": "object",
+        "title": "SubtitleConfig"
+      },
+      "SubtitleDownloadRequest": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "xunlei",
+              "subtitlecat"
+            ],
+            "title": "Source"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "key"
+        ],
+        "title": "SubtitleDownloadRequest"
+      },
+      "SubtitlePairRequest": {
+        "properties": {
+          "media_file_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Media File Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "media_file_ids"
+        ],
+        "title": "SubtitlePairRequest"
+      },
+      "SubtitleResult": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "subtitle",
+            "title": "Type",
+            "default": "subtitle"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "saved",
+              "already_saved",
+              "not_found",
+              "selection_required",
+              "source_failed"
+            ],
+            "title": "Status"
+          },
+          "subtitle_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtitle Id"
+          },
+          "failed_sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Failed Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "SubtitleResult"
+      },
+      "SubtitleSubmission": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "subtitle",
+            "title": "Type"
+          },
+          "metadata_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Metadata Id"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "xunlei",
+              "subtitlecat"
+            ],
+            "title": "Source"
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "metadata_id",
+          "source",
+          "key"
+        ],
+        "title": "SubtitleSubmission"
+      },
       "TaskBatchAction": {
         "type": "string",
         "enum": [
@@ -16499,6 +17107,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/SemanticBenchmarkSubmission"
+                },
+                {
+                  "$ref": "#/components/schemas/SubtitleSubmission"
                 }
               ],
               "discriminator": {
@@ -16516,6 +17127,7 @@
                   "scrape": "#/components/schemas/ScrapeSubmission",
                   "semantic_benchmark": "#/components/schemas/SemanticBenchmarkSubmission",
                   "semantic_index": "#/components/schemas/SemanticIndexSubmission",
+                  "subtitle": "#/components/schemas/SubtitleSubmission",
                   "upscale": "#/components/schemas/UpscaleSubmission"
                 }
               }
@@ -17040,6 +17652,9 @@
                     "$ref": "#/components/schemas/ScrapeResult"
                   },
                   {
+                    "$ref": "#/components/schemas/SubtitleResult"
+                  },
+                  {
                     "$ref": "#/components/schemas/CleanupResult"
                   },
                   {
@@ -17079,6 +17694,7 @@
                     "scrape": "#/components/schemas/ScrapeResult",
                     "semantic_benchmark": "#/components/schemas/SemanticBenchmarkResult",
                     "semantic_index": "#/components/schemas/SemanticIndexResult",
+                    "subtitle": "#/components/schemas/SubtitleResult",
                     "upscale": "#/components/schemas/UpscaleResult"
                   }
                 }
@@ -17125,6 +17741,7 @@
         "type": "string",
         "enum": [
           "scrape",
+          "subtitle",
           "organize",
           "refresh",
           "cleanup",

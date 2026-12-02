@@ -3694,6 +3694,9 @@ export const HotSettingsSchema = {
                 gfriends_repo: 'https://github.com/gfriends/gfriends'
             }
         },
+        subtitles: {
+            $ref: '#/components/schemas/SubtitleConfig'
+        },
         agent: {
             $ref: '#/components/schemas/AgentConfig',
             default: {
@@ -8186,6 +8189,84 @@ export const SavedQueryUpdateRequestSchema = {
     description: '仅名称 / 描述 / SQL 三项, 未知键被忽略; 显式 null 一律 422, 省略键才是「不更新」.\n\n字段不从 DB 模型派生: ``create_partial_model`` 会丢弃 ``StringConstraints``;\n约束别名与创建请求共用.'
 } as const;
 
+export const SavedSubtitleSchema = {
+    properties: {
+        id: {
+            type: 'integer',
+            title: 'Id'
+        },
+        source: {
+            type: 'string',
+            title: 'Source'
+        },
+        name: {
+            type: 'string',
+            title: 'Name'
+        },
+        language: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Language'
+        },
+        format: {
+            type: 'string',
+            title: 'Format'
+        },
+        duration_seconds: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Duration Seconds'
+        },
+        cd: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Cd'
+        },
+        media_file_ids: {
+            items: {
+                type: 'integer'
+            },
+            type: 'array',
+            title: 'Media File Ids'
+        },
+        available: {
+            type: 'boolean',
+            title: 'Available'
+        }
+    },
+    type: 'object',
+    required: [
+        'id',
+        'source',
+        'name',
+        'language',
+        'format',
+        'duration_seconds',
+        'cd',
+        'media_file_ids',
+        'available'
+    ],
+    title: 'SavedSubtitle'
+} as const;
+
 export const ScanInvalidResultSchema = {
     properties: {
         type: {
@@ -9762,6 +9843,232 @@ export const SrPresetSchema = {
     title: 'SrPreset'
 } as const;
 
+export const SubtitleCandidateSchema = {
+    properties: {
+        source: {
+            type: 'string',
+            title: 'Source'
+        },
+        key: {
+            type: 'string',
+            title: 'Key'
+        },
+        name: {
+            type: 'string',
+            title: 'Name'
+        },
+        language: {
+            anyOf: [
+                {
+                    type: 'string'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Language'
+        },
+        format: {
+            type: 'string',
+            title: 'Format'
+        },
+        duration_seconds: {
+            anyOf: [
+                {
+                    type: 'number'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Duration Seconds'
+        },
+        cd: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Cd'
+        },
+        url: {
+            type: 'string',
+            title: 'Url'
+        }
+    },
+    type: 'object',
+    required: [
+        'source',
+        'key',
+        'name',
+        'format',
+        'url'
+    ],
+    title: 'SubtitleCandidate'
+} as const;
+
+export const SubtitleConfigSchema = {
+    properties: {
+        auto_download: {
+            type: 'boolean',
+            title: 'Auto Download',
+            default: false
+        },
+        sources: {
+            items: {
+                type: 'string',
+                enum: [
+                    'xunlei',
+                    'subtitlecat'
+                ]
+            },
+            type: 'array',
+            title: 'Sources',
+            default: [
+                'xunlei',
+                'subtitlecat'
+            ]
+        },
+        languages: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Languages'
+        }
+    },
+    type: 'object',
+    title: 'SubtitleConfig'
+} as const;
+
+export const SubtitleDownloadRequestSchema = {
+    properties: {
+        source: {
+            type: 'string',
+            enum: [
+                'xunlei',
+                'subtitlecat'
+            ],
+            title: 'Source'
+        },
+        key: {
+            type: 'string',
+            maxLength: 4096,
+            minLength: 1,
+            title: 'Key'
+        }
+    },
+    type: 'object',
+    required: [
+        'source',
+        'key'
+    ],
+    title: 'SubtitleDownloadRequest'
+} as const;
+
+export const SubtitlePairRequestSchema = {
+    properties: {
+        media_file_ids: {
+            items: {
+                type: 'integer'
+            },
+            type: 'array',
+            maxItems: 1000,
+            title: 'Media File Ids'
+        }
+    },
+    type: 'object',
+    required: [
+        'media_file_ids'
+    ],
+    title: 'SubtitlePairRequest'
+} as const;
+
+export const SubtitleResultSchema = {
+    properties: {
+        type: {
+            type: 'string',
+            const: 'subtitle',
+            title: 'Type',
+            default: 'subtitle'
+        },
+        status: {
+            type: 'string',
+            enum: [
+                'saved',
+                'already_saved',
+                'not_found',
+                'selection_required',
+                'source_failed'
+            ],
+            title: 'Status'
+        },
+        subtitle_id: {
+            anyOf: [
+                {
+                    type: 'integer'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Subtitle Id'
+        },
+        failed_sources: {
+            items: {
+                type: 'string'
+            },
+            type: 'array',
+            title: 'Failed Sources'
+        }
+    },
+    type: 'object',
+    required: [
+        'status'
+    ],
+    title: 'SubtitleResult'
+} as const;
+
+export const SubtitleSubmissionSchema = {
+    properties: {
+        type: {
+            type: 'string',
+            const: 'subtitle',
+            title: 'Type'
+        },
+        metadata_id: {
+            type: 'integer',
+            exclusiveMinimum: 0,
+            title: 'Metadata Id'
+        },
+        source: {
+            type: 'string',
+            enum: [
+                'xunlei',
+                'subtitlecat'
+            ],
+            title: 'Source'
+        },
+        key: {
+            type: 'string',
+            maxLength: 4096,
+            minLength: 1,
+            title: 'Key'
+        }
+    },
+    type: 'object',
+    required: [
+        'type',
+        'metadata_id',
+        'source',
+        'key'
+    ],
+    title: 'SubtitleSubmission'
+} as const;
+
 export const TaskBatchActionSchema = {
     type: 'string',
     enum: [
@@ -9908,6 +10215,9 @@ export const TaskBatchSubmitRequestSchema = {
                     },
                     {
                         $ref: '#/components/schemas/SemanticBenchmarkSubmission'
+                    },
+                    {
+                        $ref: '#/components/schemas/SubtitleSubmission'
                     }
                 ],
                 discriminator: {
@@ -9925,6 +10235,7 @@ export const TaskBatchSubmitRequestSchema = {
                         scrape: '#/components/schemas/ScrapeSubmission',
                         semantic_benchmark: '#/components/schemas/SemanticBenchmarkSubmission',
                         semantic_index: '#/components/schemas/SemanticIndexSubmission',
+                        subtitle: '#/components/schemas/SubtitleSubmission',
                         upscale: '#/components/schemas/UpscaleSubmission'
                     }
                 }
@@ -10458,6 +10769,9 @@ export const TaskResponseSchema = {
                             $ref: '#/components/schemas/ScrapeResult'
                         },
                         {
+                            $ref: '#/components/schemas/SubtitleResult'
+                        },
+                        {
                             $ref: '#/components/schemas/CleanupResult'
                         },
                         {
@@ -10497,6 +10811,7 @@ export const TaskResponseSchema = {
                             scrape: '#/components/schemas/ScrapeResult',
                             semantic_benchmark: '#/components/schemas/SemanticBenchmarkResult',
                             semantic_index: '#/components/schemas/SemanticIndexResult',
+                            subtitle: '#/components/schemas/SubtitleResult',
                             upscale: '#/components/schemas/UpscaleResult'
                         }
                     }
@@ -10546,6 +10861,7 @@ export const TaskTypeSchema = {
     type: 'string',
     enum: [
         'scrape',
+        'subtitle',
         'organize',
         'refresh',
         'cleanup',

@@ -26,6 +26,12 @@ ORGANIZE 只读取范围内的 `MediaFile` 行: 缺省为该库全部索引, 显
 
 入队互斥在 `create_task`: queued / running 的 ACTOR_SCRAPE 按 `payload.actor_id` 复用已有行; ORGANIZE 与 DELETE 每次提交都新建行, 禁止复用, 同库的二者共用 `LibraryTaskLocks` 在执行期串行 (都在同一棵树上动文件). 不同库 / 不同演员仍并行. `ACTOR_PUSH` 不做入队互斥: 重复推送按当前服务器状态重算, 是幂等的. API、Agent、链式入队、retry 都经由 `create_task`, Worker 不按类型加锁; 终态之后允许再入队; 互斥不比较 payload 其它字段. 检查与插入须在 Repository 上串行化 (单进程), 机制见 [database.md](database.md)「写入事务边界」.
 
+## 字幕任务
+
+`handlers/subtitle.py::SubtitleHandler` 使用独立字幕来源, 不进入影片字段聚合. 随影片刮削的自动任务经成功后的 followups 创建, 按影片合并活跃任务; 手动下载按来源与候选重新校验身份. 自动模式只在全部启用来源成功、偏好语言候选唯一且无分集歧义时保存. 字幕失败不改变影片刮削结果, 既有自动整理不等待字幕下载; 下载仅写入 Resource, 库路径写入仍由后续手动 ORGANIZE 执行.
+
+下载字幕必须显式配对媒体文件, 唯一无分集文件可以默认配对; 无媒体文件也能保存字幕. 整理读取配对与规范化 Resource, 以视频名、语言与字幕身份渲染逻辑名称, 缓存文件名不参与命名; 相同内容视为已就位, 其它占用按冲突处理. 本地字幕仍按原发现规则处理.
+
 ## 任务图 (TaskLink)
 
 后继任务只经 `TaskResult.followups` 进入完成事务:

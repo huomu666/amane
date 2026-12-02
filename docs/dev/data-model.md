@@ -173,3 +173,7 @@ PATCH 三态: **省略键** = 不更新 (`exclude_unset`); **显式值** = 写�
 ## 用户注解 (与爬取隔离)
 
 `UserTag` 经 `MetadataUserTag` / `ActorUserTag` 分别挂载到影片与演员, 两张关联表结构相同、均不保序; `Comment` 绑定于 Metadata. 挂载与卸载都只经批量端点, 语义见 [api.md](api.md). `FacetKind.USER_TAG` 的 count 恒为**关联 Metadata 数**, 演员挂载不参与 (与其它分类的 count 口径一致). 刮削路径**绝不触碰**这些表.
+
+## 影片字幕
+
+`src/amane/db/models.py::Subtitle` 关联影片与原始 / 规范化 Resource, 媒体配对独立持久化. 两份资源均进入清理引用集合, 下载提交与资源回收使用共享引用保护. 删除字幕关联保留失效身份, 阻止旧任务重试恢复已删除选择; 原始与规范化内容由资源清理回收. 远程字幕存在不改变媒体文件的中字状态, 实际写入后按外挂字幕复查规则更新.
